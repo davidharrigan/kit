@@ -143,12 +143,11 @@ in
           email = 317447273+takohoncho@users.noreply.github.com
       '';
 
-      # Replace the copied Claude Code files with agent's versions.
+      # agent's Claude Code settings and environment notes. agent has no
+      # skillshare setup: the skills repo is private to david.
       home.activation.agentClaude = lib.hm.dag.entryAfter [ "copyDots" "copyClaude" ] ''
         run install -m 644 ${pkgs.writeText "settings.json" (builtins.toJSON agentClaudeSettings)} "$HOME/.claude/settings.json"
-        run install -m 644 ${
-          pkgs.writeText "CLAUDE.md" (builtins.readFile ./dots/claude/CLAUDE.md + agentClaudeMd)
-        } "$HOME/.claude/CLAUDE.md"
+        run install -m 644 ${pkgs.writeText "CLAUDE.md" agentClaudeMd} "$HOME/.claude/CLAUDE.md"
       '';
 
       # Headless Herdr server for agent's default session. Starts when agent logs

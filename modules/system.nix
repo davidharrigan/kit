@@ -39,7 +39,10 @@
     backupFileExtension = "before-hm";
     # Every home-manager user gets the same macOS defaults.
     sharedModules = [ ./macos.nix ];
-    users.david = ./home.nix;
+    users.david.imports = [
+      ./home.nix
+      ./dots/skillshare
+    ];
   };
 
   # Installs Homebrew itself and pins its taps to the flake inputs.

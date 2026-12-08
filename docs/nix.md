@@ -68,7 +68,7 @@ just bootstrap -i
 
 `just bootstrap` installs Oh My Zsh for david (and agent), and on a host with
 `kit.agent.enable` turns on Screen Sharing and FileVault. It then runs
-`just credentials`. Safe to re-run; it only asks for input it needs. With `-i`
+`just credentials` and `just post-install`. Safe to re-run; it only asks for input it needs. With `-i`
 it also offers to set agent's password and to redo gh sign-ins and agent's
 1Password token.
 

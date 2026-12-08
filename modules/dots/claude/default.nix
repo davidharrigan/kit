@@ -2,29 +2,22 @@
 # here into ~/.claude and merges settings.pinned.json into
 # ~/.claude/settings.json on every switch. Pinned keys overwrite local values;
 # keys not pinned (effort level, for one) are left as Claude Code wrote them.
+# Skillshare owns CLAUDE.md, skills/ and agents/ (see docs/post-install.md).
 { config, lib, pkgs, ... }:
 let
   jsonFormat = pkgs.formats.json { };
 
   # Linked into ~/.claude, or copied when kit.home.liveLinks is off.
   entries = [
-    "CLAUDE.md"
     "cmdhook.toml"
     "statusline-command.sh"
-    "agents"
     "commands"
     "hooks"
-  ] ++ skills;
-
-  # Each skill is linked on its own so ~/.claude/skills stays a real directory
-  # that also holds skills kept outside the repo.
-  skills = map (s: "skills/${s}") (lib.attrNames (builtins.readDir ./skills));
+  ];
 
   link = rel: config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/src/kit/modules/dots/claude/${rel}";
 
-  # Copies come from the whole checkout, since some entries here are symlinks
-  # into dots/ (CLAUDE.md, a couple of skills).
-  src = "${../../..}/modules/dots/claude";
+  src = ./.;
 
   copy = rel: ''
     dest="$HOME/.claude/${rel}"

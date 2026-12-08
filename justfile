@@ -28,14 +28,19 @@ check:
 capture:
     ./baseline/capture.sh
 
-# Setup after the first apply: Oh My Zsh, the agent user's password, Screen
-# Sharing and FileVault, then credentials. -i also offers to redo done steps.
-bootstrap *args: && (credentials args)
+# Oh My Zsh, the agent user's password, Screen Sharing and FileVault. -i also
+# offers to redo done steps.
+# Setup after the first apply, then credentials and post-install.
+bootstrap *args: && (credentials args) post-install
     ./scripts/bootstrap.sh {{args}}
 
 # gh sign-in, GitHub SSH keys and the agent's 1Password service account.
 credentials *args:
     ./scripts/credentials.sh {{args}}
+
+# Setup that needs david's GitHub SSH key: pulls and syncs the skillshare repo.
+post-install:
+    ./scripts/post-install.sh
 
 rollback:
     sudo darwin-rebuild --rollback

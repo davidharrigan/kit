@@ -67,6 +67,7 @@
   homebrew.brews = [
     "crit"
     "herdr"
+    "skillshare"
   ];
 
   # GUI apps.

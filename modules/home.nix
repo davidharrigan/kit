@@ -14,7 +14,6 @@ let
   # else is linked file by file, so real directories such as ~/.ssh, ~/.claude
   # and ~/.config keep their local contents.
   wholeDirs = [
-    "agents"
     "env"
     "completion"
     "config/nvim"

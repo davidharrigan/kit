@@ -16,6 +16,12 @@ Grants to Nix-installed binaries point at a `/nix/store/...` path, which
 changes when the package is rebuilt or updated. Re-grant if a tool loses
 access after `just apply`.
 
+### Skillshare
+
+`just apply` writes `~/.config/skillshare/config.yaml`. `just post-install`
+(also run by `just bootstrap`) pulls the skills repo into it and syncs; later
+`just apply` runs sync again.
+
 ### App Store
 
 Only needed if `homebrew.masApps` is added later: sign in to the App Store
