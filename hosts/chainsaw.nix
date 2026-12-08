@@ -14,5 +14,6 @@
   homebrew.casks = [
     "bartender"
     "nikitabobko/tap/aerospace"
+    "qcad"
   ];
 }
