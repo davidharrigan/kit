@@ -154,37 +154,24 @@
       "Bash(git reset:*)",
       "Bash(killall:*)",
       "Bash(nmap:*)",
-      "Bash(pkill:*)",
       "Bash(printenv | base64*)",
       "Bash(rm -rf $HOME*)",
       "Bash(rm -rf ..*)",
       "Bash(rm -rf .git*)",
       "Bash(rm -rf ~*)",
       "Bash(set | base64*)",
-      "Bash(split:*)",
-      "Bash(tee:*)"
+      "Bash(split:*)"
     ]
   },
   "model": "opus",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "bash $HOME/.claude/hooks/herdr-agent-state.sh session",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "^(startup|resume|clear|compact|fork)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash '/Users/david/.claude/hooks/herdr-agent-state.sh' session",
-            "timeout": 10
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
+            "timeout": 5
           }
         ]
       }
