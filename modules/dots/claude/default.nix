@@ -1,12 +1,10 @@
 # Claude Code (a home-manager module, imported by home.nix): links the files
-# here into ~/.claude and merges settings.pinned.json into
-# ~/.claude/settings.json on every switch. Pinned keys overwrite local values;
-# keys not pinned (effort level, for one) are left as Claude Code wrote them.
-# Skillshare owns CLAUDE.md, skills/ and agents/ (see docs/post-install.md).
-{ config, lib, pkgs, ... }:
+# here into ~/.claude and pins settings.pinned.json into
+# ~/.claude/settings.json (see modules/pinned.nix). Keys not pinned (effort
+# level, for one) are left as Claude Code wrote them. Skillshare owns
+# CLAUDE.md, skills/ and agents/ (see docs/post-install.md).
+{ config, lib, ... }:
 let
-  jsonFormat = pkgs.formats.json { };
-
   # Linked into ~/.claude, or copied when kit.home.liveLinks is off.
   entries = [
     "cmdhook.toml"
@@ -31,29 +29,15 @@ let
     fi
     run chmod -R u+w "$dest"
   '';
-
-  pinned = jsonFormat.generate "claude-settings.pinned.json" config.kit.claude.settings;
 in
 {
-  options.kit.claude.settings = lib.mkOption {
-    type = jsonFormat.type;
-    description = "Settings pinned into ~/.claude/settings.json on every switch.";
-  };
-
   config = lib.mkMerge [
     {
-      kit.claude.settings = lib.importJSON ./settings.pinned.json;
-
-      # Runs before linkGeneration so a settings.json still linked by the
-      # previous generation is read before home-manager removes the link.
-      home.activation.claudeSettings = lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ] ''
-        dest="$HOME/.claude/settings.json"
-        tmp="$(mktemp)"
-        if [ -e "$dest" ]; then cat "$dest"; else echo '{}'; fi \
-          | ${lib.getExe pkgs.jq} --slurpfile pinned ${pinned} '. * $pinned[0]' > "$tmp"
-        run mkdir -p "$(dirname "$dest")"
-        run mv -f "$tmp" "$dest"
-      '';
+      kit.pinned.claude = {
+        path = "${config.home.homeDirectory}/.claude/settings.json";
+        format = "json";
+        settings = lib.importJSON ./settings.pinned.json;
+      };
     }
 
     (lib.mkIf config.kit.home.liveLinks {

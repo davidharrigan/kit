@@ -13,6 +13,10 @@ build:
 diff: build
     nix store diff-closures /run/current-system ./result
 
+# Diff each pinned config file (Claude, Codex, skillshare) against what apply writes.
+pinned-diff:
+    @"$(nix build --no-link --print-out-paths .#darwinConfigurations.{{host}}.config.home-manager.users.$USER.kit.pinnedDiff)"
+
 # Build, then activate.
 apply: build
     sudo {{rebuild}} switch --flake .#{{host}}

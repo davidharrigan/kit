@@ -60,6 +60,7 @@ let
 in
 {
   imports = [
+    ./pinned.nix
     ./dots/aerospace
     ./dots/claude
     ./dots/codex

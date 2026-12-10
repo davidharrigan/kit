@@ -1,28 +1,22 @@
 # Skillshare (a home-manager module, imported for david in system.nix): writes
-# ~/.config/skillshare/config.yaml, then runs `skillshare sync --all` to fill
+# ~/.config/skillshare/config.yaml (see modules/pinned.nix), then runs `skillshare sync --all` to fill
 # ~/.claude and ~/.agents. Pinned keys replace the same keys in config.yaml; the
 # rest (plugins, for one) are left as skillshare wrote them. The sources are
 # the davidharrigan/skills repo, cloned by hand (see docs/post-install.md).
-{ config, lib, pkgs, ... }:
+{ config, lib, ... }:
 let
-  jsonFormat = pkgs.formats.json { };
   home = config.home.homeDirectory;
   repo = "${home}/.config/skillshare/skills";
 
-  pinned = jsonFormat.generate "skillshare-config.pinned.json" config.kit.skillshare.settings;
-
-  yq = lib.getExe pkgs.yq-go;
   # Installed by homebrew, which nix-darwin runs before home-manager.
   skillshare = "/opt/homebrew/bin/skillshare";
 in
 {
-  options.kit.skillshare.settings = lib.mkOption {
-    type = jsonFormat.type;
-    description = "Settings pinned into ~/.config/skillshare/config.yaml on every switch.";
-  };
-
   config = {
-    kit.skillshare.settings = {
+    kit.pinned.skillshare.path = "${home}/.config/skillshare/config.yaml";
+    kit.pinned.skillshare.format = "yaml";
+    kit.pinned.skillshare.merge = "shallow";
+    kit.pinned.skillshare.settings = {
       sources = {
         skills = repo;
         agents = "${repo}/agents";
@@ -64,14 +58,6 @@ in
     };
 
     home.activation.skillshare = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-      dest="$HOME/.config/skillshare/config.yaml"
-      tmp="$(mktemp)"
-      if [ -e "$dest" ]; then ${yq} -o json "$dest"; else echo '{}'; fi \
-        | ${lib.getExe pkgs.jq} --slurpfile pinned ${pinned} '. + $pinned[0]' \
-        | ${yq} -p json -o yaml > "$tmp"
-      run mkdir -p "$(dirname "$dest")"
-      run mv -f "$tmp" "$dest"
-
       if [ -d "${repo}" ] && [ -x "${skillshare}" ]; then
         run ${skillshare} sync --all -q </dev/null || warnEcho "skillshare: sync failed"
       fi
