@@ -51,3 +51,12 @@ rollback:
 generations:
     darwin-rebuild --list-generations
 
+# Copy keys whole from the pinned Claude settings into ~/.claude/settings.json, dropping local entries the pinned file lacks.
+claude-replace *keys="enabledPlugins":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp="$(mktemp)"
+    jq --slurpfile pinned modules/dots/claude/settings.pinned.json \
+        'reduce $ARGS.positional[] as $k (.; .[$k] = $pinned[0][$k])' \
+        ~/.claude/settings.json --args {{keys}} > "$tmp"
+    mv -f "$tmp" ~/.claude/settings.json
