@@ -21,6 +21,8 @@
     helmfile
     himalaya
     hugo
+    # Started by AeroSpace's after-startup-command.
+    jankyborders
     just
     k9s
     kubectx
@@ -74,6 +76,7 @@
   homebrew.casks = [
     "1password"
     "1password-cli"
+    "nikitabobko/tap/aerospace"
     "antigravity"
     "autodesk-fusion"
     "bambu-studio"
@@ -88,6 +91,7 @@
     "google-chrome"
     "herdr-app"
     "obsidian"
+    "tailscale-app"
     "visual-studio-code"
     # Not in nixpkgs; other fonts are in fonts.packages above.
     "font-ioskeley-mono"
