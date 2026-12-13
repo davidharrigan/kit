@@ -64,6 +64,7 @@ in
     ./dots/aerospace
     ./dots/claude
     ./dots/codex
+    ./dots/direnv
     ./dots/rex
   ];
 
