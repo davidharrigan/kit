@@ -9,6 +9,10 @@
 
   nixpkgs.hostPlatform = "aarch64-darwin";
 
+  # The Computer Name (Sharing settings, Tailscale device name) follows the hostname
+  # each host sets. LocalHostName already defaults to the hostname.
+  networking.computerName = config.networking.hostName;
+
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
