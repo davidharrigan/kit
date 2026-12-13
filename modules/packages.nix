@@ -19,6 +19,7 @@ in
     clippy
     d2
     direnv
+    eza
     fd
     ffmpeg
     fzf
