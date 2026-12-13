@@ -1,8 +1,2 @@
 Host *
   SetEnv TERM=xterm-256color
-
-Host agent
-  HostName power.local
-  User agent
-  LocalForward 9119 localhost:9119
-

@@ -29,10 +29,6 @@ in
           target_naming = "standard";
           exclude = [ "skills__synced__*" ];
         };
-        hermes.skills = {
-          path = "${home}/.hermes/skills";
-          enabled = false;
-        };
         universal.skills.path = "${home}/.agents/skills";
       };
       extras = [

@@ -19,7 +19,6 @@ modules/               shared by every host
   home.nix             links everything in dots/ into $HOME
   ssh.nix              optional features, off unless a host enables them
   always-on.nix
-  agent.nix
 docs/
   nix.md               install Nix, bootstrap a Mac, rollback
   post-install.md      steps to do by hand after the first apply

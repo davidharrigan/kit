@@ -32,13 +32,12 @@ check:
 capture:
     ./baseline/capture.sh
 
-# Oh My Zsh, the agent user's password, Screen Sharing and FileVault. -i also
-# offers to redo done steps.
-# Setup after the first apply, then credentials and post-install.
+# Setup after the first apply: Oh My Zsh, then credentials and post-install.
+# -i is passed to credentials.
 bootstrap *args: && (credentials args) post-install
-    ./scripts/bootstrap.sh {{args}}
+    ./scripts/bootstrap.sh
 
-# gh sign-in, GitHub SSH keys and the agent's 1Password service account.
+# gh sign-in and GitHub SSH key. -i also offers to sign in again.
 credentials *args:
     ./scripts/credentials.sh {{args}}
 
@@ -52,6 +51,3 @@ rollback:
 generations:
     darwin-rebuild --list-generations
 
-# Forward power's Hermes backend to localhost:9119 for Hermes Desktop and the web dashboard. Ctrl-C to stop.
-hermes-tunnel:
-    ssh -N -L 9119:127.0.0.1:9119 agent@power.local

@@ -5,7 +5,7 @@
 # CLAUDE.md, skills/ and agents/ (see docs/post-install.md).
 { config, lib, ... }:
 let
-  # Linked into ~/.claude, or copied when kit.home.liveLinks is off.
+  # Linked into ~/.claude.
   entries = [
     "cmdhook.toml"
     "statusline-command.sh"
@@ -14,42 +14,17 @@ let
   ];
 
   link = rel: config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/src/kit/modules/dots/claude/${rel}";
-
-  src = ./.;
-
-  copy = rel: ''
-    dest="$HOME/.claude/${rel}"
-    if [ -L "$dest" ]; then run rm "$dest"; fi
-    run mkdir -p "$(dirname "$dest")"
-    if [ -d "${src}/${rel}" ]; then
-      run mkdir -p "$dest"
-      run cp -RLf "${src}/${rel}/." "$dest/"
-    else
-      run cp -Lf "${src}/${rel}" "$dest"
-    fi
-    run chmod -R u+w "$dest"
-  '';
 in
 {
-  config = lib.mkMerge [
-    {
-      kit.pinned.claude = {
-        path = "${config.home.homeDirectory}/.claude/settings.json";
-        format = "json";
-        settings = lib.importJSON ./settings.pinned.json;
-      };
-    }
+  config = {
+    kit.pinned.claude = {
+      path = "${config.home.homeDirectory}/.claude/settings.json";
+      format = "json";
+      settings = lib.importJSON ./settings.pinned.json;
+    };
 
-    (lib.mkIf config.kit.home.liveLinks {
-      home.file = lib.listToAttrs (
-        map (e: lib.nameValuePair ".claude/${e}" { source = link e; }) entries
-      );
-    })
-
-    (lib.mkIf (!config.kit.home.liveLinks) {
-      home.activation.copyClaude = lib.hm.dag.entryAfter [ "linkGeneration" ] (
-        lib.concatMapStrings copy entries
-      );
-    })
-  ];
+    home.file = lib.listToAttrs (
+      map (e: lib.nameValuePair ".claude/${e}" { source = link e; }) entries
+    );
+  };
 }
