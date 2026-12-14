@@ -2,6 +2,67 @@ export ZSH=$HOME/.oh-my-zsh
 
 ZSH_THEME="custom"
 
+# Palette from neovim-ayu, following the system dark/light setting (Ghostty
+# switches between Ayu and Ayu Light the same way). _ayu_apply fills AYU and
+# EZA_COLORS, and sets Rex's terminal colors, before every prompt so a mode
+# change shows up in open shells.
+typeset -A AYU
+_ayu_mode=
+_ayu_sgr() {
+  local h=${AYU[$1]#\#}
+  print -n "38;2;$((16#${h[1,2]}));$((16#${h[3,4]}));$((16#${h[5,6]}))"
+}
+_ayu_apply() {
+  local mode=dark
+  if [[ $OSTYPE == darwin* ]] && ! defaults read -g AppleInterfaceStyle &>/dev/null; then
+    mode=light
+  fi
+  [[ $mode == $_ayu_mode ]] && return
+  _ayu_mode=$mode
+
+  if [[ $mode == dark ]]; then
+    AYU=(
+      bg       '#0B0E14'  fg       '#BFBDB6'  ui       '#565B66'
+      comment  '#636A72'  accent   '#E6B450'
+      entity   '#59C2FF'  tag      '#39BAE6'  regexp   '#95E6CB'
+      string   '#AAD94C'  func     '#FFB454'  markup   '#F07178'
+      constant '#D2A6FF'  boolean  '#CB9FF8'
+      added    '#7FD962'  modified '#73B8FF'  removed  '#F26D78'
+    )
+  else
+    AYU=(
+      bg       '#F8F9FA'  fg       '#5C6166'  ui       '#8A9199'
+      comment  '#ABADB1'  accent   '#FFAA33'
+      entity   '#399EE6'  tag      '#55B4D4'  regexp   '#4CBF99'
+      string   '#86B300'  func     '#F2AE49'  markup   '#F07171'
+      constant '#A37ACC'  boolean  '#A37ACC'
+      added    '#6CBF43'  modified '#478ACC'  removed  '#FF7383'
+    )
+  fi
+
+  # Rex draws its own terminal background, so give it nvim's.
+  if [[ -n $REX_BLOCK ]]; then
+    rex do com.superlogical.terminal.set_theme background=$AYU[bg] foreground=$AYU[fg] \
+      cursor=$AYU[accent] scheme=$mode &>/dev/null
+  fi
+
+  # eza colors, mapped to the roles neovim-ayu gives the same kinds of things.
+  export EZA_COLORS="\
+di=1;$(_ayu_sgr entity):ln=$(_ayu_sgr regexp):lp=$(_ayu_sgr regexp):or=$(_ayu_sgr markup):\
+ex=1;$(_ayu_sgr string):\
+ur=$(_ayu_sgr func):uw=$(_ayu_sgr markup):ux=$(_ayu_sgr string):ue=$(_ayu_sgr string):\
+gr=$(_ayu_sgr func):gw=$(_ayu_sgr markup):gx=$(_ayu_sgr string):\
+tr=$(_ayu_sgr func):tw=$(_ayu_sgr markup):tx=$(_ayu_sgr string):\
+sn=$(_ayu_sgr string):sb=$(_ayu_sgr string):\
+uu=$(_ayu_sgr func):un=$(_ayu_sgr constant):gu=$(_ayu_sgr func):gn=$(_ayu_sgr constant):\
+da=$(_ayu_sgr comment):hd=4;$(_ayu_sgr fg):xx=$(_ayu_sgr ui):\
+ga=$(_ayu_sgr added):gm=$(_ayu_sgr modified):gd=$(_ayu_sgr removed):\
+gv=$(_ayu_sgr boolean):gt=$(_ayu_sgr constant):gi=$(_ayu_sgr comment)"
+}
+autoload -U add-zsh-hook
+add-zsh-hook precmd _ayu_apply
+_ayu_apply
+
 ## oh-my-zsh configuration
 COMPLETION_WAITING_DOTS="true"
 
@@ -23,9 +84,8 @@ colors
 
 # Draw a horizontal line between commands
 _draw_line() {
-  print -P '%F{8}${(l:$COLUMNS::─:)}%f'
+  print -P "%F{${AYU[ui]}}"'${(l:$COLUMNS::─:)}%f'
 }
-autoload -U add-zsh-hook
 add-zsh-hook precmd _draw_line
 
 # User configuration

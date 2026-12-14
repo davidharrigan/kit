@@ -1,7 +1,7 @@
-local return_code="%(?..%{$fg[red]%} %?↵%{$reset_color%})"
-local user_host="%B%(!.%{$fg[red]%}.%{$fg[green]%})%n@%m%{$reset_color%} "
+local return_code="%(?..%F{\${AYU[markup]}} %?↵%f)"
+local user_host="%B%(!.%F{\${AYU[markup]}}.%F{\${AYU[string]}})%n@%m%f "
 local user_symbol='%(!.#.$)'
-local current_dir="%B%{$fg[blue]%}%~ %{$reset_color%}"
+local current_dir="%B%F{\${AYU[entity]}}%~ %f"
 
 local vcs_branch='$(git_prompt_info)'
 local venv_prompt='$(virtualenv_prompt_info)'
@@ -15,10 +15,16 @@ PROMPT="╭─${user_host}${current_dir}${vcs_branch}${venv_prompt}
 ╰─%B${user_symbol}%b "
 RPROMPT="%{${_lineup}%}${kube_context}%B${return_code} %b%{${_linedown}%}"
 
-ZSH_THEME_GIT_PROMPT_PREFIX="%{$fg[yellow]%}‹"
-ZSH_THEME_GIT_PROMPT_SUFFIX="› %{$reset_color%}"
-ZSH_THEME_GIT_PROMPT_DIRTY="%{$fg[red]%}●%{$fg[yellow]%}"
-ZSH_THEME_GIT_PROMPT_CLEAN="%{$fg[yellow]%}"
+# git_prompt_info and virtualenv_prompt_info run in a command substitution,
+# whose output PROMPT_SUBST does not expand again, so these hold resolved colors.
+_custom_theme_colors() {
+  ZSH_THEME_GIT_PROMPT_PREFIX="%F{${AYU[func]}}‹"
+  ZSH_THEME_GIT_PROMPT_SUFFIX="› %f"
+  ZSH_THEME_GIT_PROMPT_DIRTY="%F{${AYU[markup]}}●%F{${AYU[func]}}"
+  ZSH_THEME_GIT_PROMPT_CLEAN="%F{${AYU[func]}}"
 
-ZSH_THEME_VIRTUAL_ENV_PROMPT_PREFIX="%{$fg[green]%}‹"
-ZSH_THEME_VIRTUAL_ENV_PROMPT_SUFFIX="› %{$reset_color%}"
+  ZSH_THEME_VIRTUAL_ENV_PROMPT_PREFIX="%F{${AYU[string]}}‹"
+  ZSH_THEME_VIRTUAL_ENV_PROMPT_SUFFIX="› %f"
+}
+_custom_theme_colors
+add-zsh-hook precmd _custom_theme_colors
