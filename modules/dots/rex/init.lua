@@ -1,49 +1,45 @@
--- tmux (~/.tmux.conf)
-rex.mode("repeat", { exclusive = true })
-rex.bind("ctrl+b>ctrl+r", "client.mode.enter", { name = "repeat" })
-rex.bind("repeat/enter", "client.mode.exit")
-rex.bind("repeat/escape", "client.mode.exit")
+-- Tabs
+rex.bind("ctrl+shift+j", "client.tab.previous")
+rex.bind("ctrl+shift+k", "client.tab.next")
 
-rex.bind("ctrl+b>ctrl+a", "pane.send_key", { key = "ctrl+b" })
-rex.bind("ctrl+b>e", "client.tab.new")
-rex.bind("ctrl+b>r", "client.config.reload")
-rex.bind("ctrl+b>ctrl+c", "session.new")
-rex.bind("ctrl+b>-", "pane.split", { direction = "down" })
-rex.bind("ctrl+b>shift+-", "pane.split", { direction = "right" })
-rex.bind("ctrl+b>h", "pane.focus", { direction = "left" })
-rex.bind("repeat/h", "pane.focus", { direction = "left" })
-rex.bind("ctrl+b>j", "pane.focus", { direction = "down" })
-rex.bind("repeat/j", "pane.focus", { direction = "down" })
-rex.bind("ctrl+b>k", "pane.focus", { direction = "up" })
-rex.bind("repeat/k", "pane.focus", { direction = "up" })
-rex.bind("ctrl+b>l", "pane.focus", { direction = "right" })
-rex.bind("repeat/l", "pane.focus", { direction = "right" })
-rex.bind("ctrl+b>shift+.", "pane.move", { direction = "down" })
-rex.bind("ctrl+b>shift+,", "pane.move", { direction = "up" })
-rex.bind("ctrl+b>shift+h", "pane.resize", { amount = 2, direction = "left" })
-rex.bind("repeat/shift+h", "pane.resize", { amount = 2, direction = "left" })
-rex.bind("ctrl+b>shift+j", "pane.resize", { amount = 2, direction = "down" })
-rex.bind("repeat/shift+j", "pane.resize", { amount = 2, direction = "down" })
-rex.bind("ctrl+b>shift+k", "pane.resize", { amount = 2, direction = "up" })
-rex.bind("repeat/shift+k", "pane.resize", { amount = 2, direction = "up" })
-rex.bind("ctrl+b>shift+l", "pane.resize", { amount = 2, direction = "right" })
-rex.bind("repeat/shift+l", "pane.resize", { amount = 2, direction = "right" })
-rex.bind("ctrl+b>ctrl+h", "client.tab.previous")
-rex.bind("repeat/ctrl+h", "client.tab.previous")
-rex.bind("ctrl+b>ctrl+l", "client.tab.next")
-rex.bind("repeat/ctrl+l", "client.tab.next")
-
--- Herdr (~/.config/herdr/config.toml)
+-- Panes
 rex.bind("ctrl+h", "pane.focus_previous")
 rex.bind("ctrl+l", "pane.focus_next")
 
--- iTerm2 (Default profile)
-rex.bind("shift+space", "pane.send_key", { key = "space" })
-rex.bind("ctrl+-", "pane.send_key", { key = "ctrl+shift+-" })
-rex.bind("ctrl+2", "pane.send_key", { key = "ctrl+space" })
-rex.bind("ctrl+3", "pane.send_key", { key = "esc" })
-rex.bind("ctrl+4", "pane.send_key", { key = "ctrl+\\" })
-rex.bind("ctrl+5", "pane.send_key", { key = "ctrl+]" })
-rex.bind("ctrl+6", "pane.send_key", { key = "ctrl+shift+6" })
-rex.bind("ctrl+7", "pane.send_key", { key = "ctrl+shift+-" })
-rex.bind("ctrl+8", "pane.send_key", { key = "backspace" })
+-- Neovim beside a Claude Code pane, in the git worktree its session works in
+rex.action({
+	name = "nvim_worktree",
+	title = "Open Neovim in Pane's Worktree",
+	run = function(ctx)
+		local proc = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
+		local fg = proc.foreground or {}
+		-- Claude's process keeps its start folder; its transcript records the folder it works in now.
+		local find = rex.exec({
+			"sh",
+			"-c",
+			[[
+      cwd=$2
+      sid=$(sed -n 's/.*"sessionId":"\([^"]*\)".*/\1/p' "$HOME/.claude/sessions/$1.json" 2>/dev/null)
+      for t in "$HOME"/.claude/projects/*/"$sid".jsonl; do
+        [ -n "$sid" ] && [ -f "$t" ] && cwd=$(grep -o '"cwd":"[^"]*"' "$t" | tail -1 | cut -d'"' -f4)
+      done
+      git -C "${cwd:-$2}" rev-parse --show-toplevel 2>/dev/null || echo "${cwd:-$2}"
+    ]],
+			"sh",
+			tostring(fg.pid or ""),
+			fg.cwd or os.getenv("HOME"),
+		})
+		local root = find.stdout:gsub("%s+$", "")
+		rex.session.new_split({
+			anchor_id = ctx.block_id,
+			direction = "horizontal",
+			side = "after",
+			focus = true,
+			layout = rex.layout.block({
+				flavor = "com.superlogical.terminal.shell",
+				options = { command = { "nvim" }, cwd = root },
+			}),
+		})
+	end,
+})
+rex.bind("cmd+e", "nvim_worktree")
