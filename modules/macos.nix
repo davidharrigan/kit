@@ -147,6 +147,9 @@ in
 
     # Apple personalized ads off.
     "com.apple.AdLib".allowApplePersonalizedAdvertising = false;
+
+    # Rex terminal font (Settings > Terminal > Typography), from packages.nix.
+    "com.superlogical.rex"."Workspace.terminalFontName" = "Ioskeley Mono Term";
   };
 
   # macOS applies these at login or when the keyboard connects.
