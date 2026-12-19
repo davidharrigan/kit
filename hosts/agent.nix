@@ -14,5 +14,8 @@
 
   home-manager.users.admin.kit.claude.bypassPermissions = true;
 
-  environment.systemPackages = [ pkgs.nodejs ];
+  environment.systemPackages = [
+    pkgs.kubectl
+    pkgs.nodejs
+  ];
 }
