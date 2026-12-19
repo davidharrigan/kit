@@ -65,6 +65,10 @@ if [ ! -d /nix ]; then
 fi
 if [ ! -d ~/src/kit ]; then
   git clone --branch "$ref" https://github.com/davidharrigan/kit.git ~/src/kit
+else
+  git -C ~/src/kit fetch -q origin
+  git -C ~/src/kit checkout -q "$ref"
+  git -C ~/src/kit merge -q --ff-only "origin/$ref"
 fi
 # nix-darwin refuses to replace files it didn't write, and nix-homebrew takes
 # over the image's Homebrew only once its taps are out of the way.
