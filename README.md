@@ -13,12 +13,15 @@ flake.nix              list of hosts
 hosts/<name>.nix       hostname, feature toggles (kit.*), host-only apps
 dots/                  dotfiles, linked into $HOME
 modules/               shared by every host
-  packages.nix         apps and tools: CLI (nixpkgs), fonts, brews, casks
+  packages.nix         CLI tools: nixpkgs, brews, CLI casks
+  desktop.nix          GUI apps, fonts, Rex (kit.desktop.enable)
   macos.nix            macOS defaults, applied to every user
   system.nix           Nix, users, Touch ID, Homebrew setup
   home.nix             links everything in dots/ into $HOME
   ssh.nix              optional features, off unless a host enables them
   always-on.nix
+scripts/
+  agent-vm.sh          builds and starts the agents' VM on power
 docs/
   nix.md               install Nix, bootstrap a Mac, rollback
   post-install.md      steps to do by hand after the first apply
