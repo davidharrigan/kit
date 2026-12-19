@@ -1,6 +1,7 @@
 { config, lib, ... }:
 let
   cfg = config.kit.ssh;
+  user = config.kit.user;
 in
 {
   options.kit.ssh = {
@@ -27,20 +28,20 @@ in
       PasswordAuthentication no
       KbdInteractiveAuthentication no
       PermitRootLogin no
-      AllowUsers david
+      AllowUsers ${user}
     '';
 
-    users.users.david.openssh.authorizedKeys.keys = cfg.authorizedKeys;
+    users.users.${user}.openssh.authorizedKeys.keys = cfg.authorizedKeys;
 
-    # A key pair for david, generated once if missing.
-    home-manager.users.david =
+    # A key pair for the user, generated once if missing.
+    home-manager.users.${user} =
       { lib, ... }:
       {
         home.activation.sshKey = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
           if [ ! -e "$HOME/.ssh/id_ed25519" ]; then
             run mkdir -p -m 700 "$HOME/.ssh"
             run /usr/bin/ssh-keygen -q -t ed25519 -N "" \
-              -C "david@${config.networking.hostName}" -f "$HOME/.ssh/id_ed25519"
+              -C "${user}@${config.networking.hostName}" -f "$HOME/.ssh/id_ed25519"
           fi
         '';
       };

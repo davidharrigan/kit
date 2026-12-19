@@ -46,6 +46,7 @@
           modules = [
             ./modules/system.nix
             ./modules/packages.nix
+            ./modules/desktop.nix
             ./modules/ssh.nix
             ./modules/always-on.nix
             ./hosts/${host}.nix
@@ -54,6 +55,7 @@
     in
     {
       darwinConfigurations = nixpkgs.lib.genAttrs [
+        "agent"
         "chainsaw"
         "power"
       ] mkHost;

@@ -9,21 +9,9 @@
   ];
   kit.alwaysOn.enable = true;
 
-  # Claude Code starts in bypass-permissions mode, without the startup warning.
-  # Ask rules still prompt in that mode, so power keeps only the ones guarding
-  # destructive or exfiltrating commands.
-  home-manager.users.david.kit.pinned.claude.settings = {
-    permissions.defaultMode = "bypassPermissions";
-    permissions.ask = lib.mkForce (
-      lib.subtractLists [
-        "Bash(git push * main*)"
-        "Bash(git push * master*)"
-        "Bash(git reset:*)"
-        "Bash(killall:*)"
-      ] (lib.importJSON ../modules/dots/claude/settings.pinned.json).permissions.ask
-    );
-    skipDangerousModePermissionPrompt = true;
-  };
+  kit.desktop.enable = true;
+
+  home-manager.users.david.kit.claude.bypassPermissions = true;
 
   environment.systemPackages = [ pkgs.nodejs ];
 
