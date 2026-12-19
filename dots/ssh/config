@@ -1,2 +1,8 @@
 Host *
   SetEnv TERM=xterm-256color
+
+# The agents' VM on power (hosts/agent.nix). Its account is admin, from the
+# Cirrus Labs image.
+Host agent agent.lan
+  HostName agent.lan
+  User admin
