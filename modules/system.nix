@@ -61,6 +61,7 @@
       "homebrew/homebrew-core" = inputs.homebrew-core;
       "homebrew/homebrew-cask" = inputs.homebrew-cask;
       "nikitabobko/homebrew-tap" = inputs.homebrew-nikitabobko;
+      "openai/homebrew-tools" = inputs.homebrew-openai;
     };
   };
 

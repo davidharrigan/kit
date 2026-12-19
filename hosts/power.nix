@@ -27,6 +27,9 @@
 
   environment.systemPackages = [ pkgs.nodejs ];
 
+  # Runs the agents' macOS VMs.
+  homebrew.brews = [ "openai/tools/tart" ];
+
   homebrew.casks = [
     "ollama-app"
     "rectangle"

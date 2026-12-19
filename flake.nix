@@ -29,6 +29,10 @@
       url = "github:nikitabobko/homebrew-tap";
       flake = false;
     };
+    homebrew-openai = {
+      url = "github:openai/homebrew-tools";
+      flake = false;
+    };
   };
 
   outputs =
