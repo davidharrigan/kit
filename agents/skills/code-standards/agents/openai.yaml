@@ -1,5 +1,0 @@
-interface:
-  display_name: "Code Standards"
-  short_description: "Standards for designing, writing, and reviewing code"
-policy:
-  allow_implicit_invocation: true
