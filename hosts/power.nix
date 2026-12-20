@@ -11,6 +11,7 @@
 
   kit.desktop.enable = true;
   kit.rex.server.enable = true;
+  kit.ollama.enable = true;
 
   home-manager.users.david.kit.claude.bypassPermissions = true;
 
@@ -20,7 +21,5 @@
   # tap they leave out.
   homebrew.onActivation.cleanup = "uninstall";
 
-  homebrew.casks = [
-    "ollama-app"
-  ];
+  homebrew.casks = [ ];
 }
