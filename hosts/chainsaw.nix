@@ -10,5 +10,8 @@
   homebrew.casks = [
     "bartender"
     "qcad"
+    "autodesk-fusion"
+    "bambu-studio"
+    "blender"
   ];
 }
