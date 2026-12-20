@@ -5,8 +5,10 @@
 # Each VM gets a `tart-<name>` command, which creates the VM from its image
 # when missing, applies its settings and runs it in the foreground (start.sh),
 # and, with autostart, a launchd user agent that runs that command and
-# restarts it when it stops. User agents load at a GUI login. Tart starts VMs
-# only while the login keychain is unlocked.
+# restarts it when it stops. Tart starts VMs only while the login keychain is
+# unlocked. The agent loads at a GUI login; without one, after
+# `security unlock-keychain login.keychain`, load it over SSH with
+# `launchctl bootstrap user/$(id -u) ~/Library/LaunchAgents/org.nixos.tart-<name>.plist`.
 #
 # `tart-guest-setup <vm>` sets up a running Linux guest: Nix, kit and the
 # home-manager config in guest.nix (homeConfigurations.tart-guest).
@@ -128,6 +130,12 @@ in
       lib.nameValuePair "tart-${name}" {
         serviceConfig = {
           ProgramArguments = [ (lib.getExe commands.${name}) ];
+          # An agent loads only in GUI (Aqua) sessions unless it says otherwise;
+          # Background lets an SSH session bootstrap it.
+          LimitLoadToSessionType = [
+            "Aqua"
+            "Background"
+          ];
           RunAtLoad = true;
           KeepAlive = true;
           # Waits between restarts, so a VM that can't start (a locked

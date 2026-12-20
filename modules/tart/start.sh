@@ -14,8 +14,11 @@ case "$(state)" in
     "$tart" clone "$image" "$vm"
     ;;
   running)
-    echo "$vm is already running" >&2
-    exit 1
+    # Started elsewhere: the agent in another session, or by hand. Wait for it
+    # to stop, then exit so launchd starts it again here.
+    echo "$vm is already running; waiting for it to stop" >&2
+    while [ "$(state)" = running ]; do sleep 30; done
+    exit 0
     ;;
 esac
 
