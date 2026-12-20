@@ -56,7 +56,7 @@ claude-replace *keys="enabledPlugins":
     #!/usr/bin/env bash
     set -euo pipefail
     tmp="$(mktemp)"
-    jq --slurpfile pinned modules/dots/claude/settings.pinned.json \
+    jq --slurpfile pinned modules/claude/settings.pinned.json \
         'reduce $ARGS.positional[] as $k (.; .[$k] = $pinned[0][$k])' \
         ~/.claude/settings.json --args {{keys}} > "$tmp"
     mv -f "$tmp" ~/.claude/settings.json

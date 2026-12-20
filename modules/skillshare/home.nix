@@ -1,4 +1,4 @@
-# Skillshare (a home-manager module, imported for kit's user in system.nix): writes
+# Skillshare (a home-manager module, imported by home.nix): writes
 # ~/.config/skillshare/config.yaml (see modules/pinned.nix), then runs `skillshare sync --all` to fill
 # ~/.claude and ~/.agents. Pinned keys replace the same keys in config.yaml; the
 # rest (plugins, for one) are left as skillshare wrote them. The sources are

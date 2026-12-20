@@ -12,6 +12,6 @@
     };
 
     home.file.".codex/keybindings.json".source =
-      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/src/kit/modules/dots/codex/keybindings.json";
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/src/kit/modules/codex/keybindings.json";
   };
 }

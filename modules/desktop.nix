@@ -63,7 +63,6 @@ in
       "bambu-studio"
       "blender"
       "chatgpt"
-      "claude"
       "docker-desktop"
       "firefox"
       "ghostty"

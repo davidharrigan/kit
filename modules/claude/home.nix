@@ -13,7 +13,7 @@ let
     "hooks"
   ];
 
-  link = rel: config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/src/kit/modules/dots/claude/${rel}";
+  link = rel: config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/src/kit/modules/claude/${rel}";
 
   pinned = lib.importJSON ./settings.pinned.json;
 in

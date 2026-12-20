@@ -20,6 +20,9 @@ modules/               shared by every host
   home.nix             links everything in dots/ into $HOME
   ssh.nix              optional features, off unless a host enables them
   always-on.nix
+  <tool>/              a tool that needs Nix logic, split by platform:
+    home.nix           its config (home-manager, imported by home.nix)
+    darwin.nix         its macOS install (nix-darwin, listed in flake.nix)
 scripts/
   agent-vm.sh          builds and starts the agents' VM on power
 docs/
@@ -28,7 +31,9 @@ docs/
 ```
 
 Host-specific things go in `hosts/<name>.nix`; everything else goes in the
-matching file in `modules/`. Dotfiles go in `dots/`. A new host: add
+matching file in `modules/`. Plain dotfiles go in `dots/`; a tool whose
+config needs Nix (pinned settings, generated files, activation steps) gets
+`modules/<tool>/`, which also installs it. A new host: add
 `hosts/<name>.nix` and its name in `flake.nix`.
 
 Every git-tracked file in `dots/` is symlinked into `$HOME`, pointing at this

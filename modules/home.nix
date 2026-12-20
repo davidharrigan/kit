@@ -1,5 +1,5 @@
 # Dotfiles (a home-manager module, used by system.nix): links everything in
-# dots/ into $HOME, plus the per-tool modules in modules/dots/. Top-level names gain a leading dot: dots/zshrc is ~/.zshrc.
+# dots/ into $HOME, plus each tool's home.nix under modules/<tool>/. Top-level names gain a leading dot: dots/zshrc is ~/.zshrc.
 { config, lib, ... }:
 let
   dots = ../dots;
@@ -43,11 +43,10 @@ in
 {
   imports = [
     ./pinned.nix
-    ./dots/aerospace
-    ./dots/claude
-    ./dots/codex
-    ./dots/direnv
-    ./dots/rex
+    ./claude/home.nix
+    ./codex/home.nix
+    ./direnv/home.nix
+    ./skillshare/home.nix
   ];
 
   config = {
