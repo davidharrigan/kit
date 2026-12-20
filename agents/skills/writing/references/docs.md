@@ -57,7 +57,7 @@ Otherwise add a section, an example, or a link to the page that owns the topic.
 
 - Draw a diagram when the subject is shaped like a graph and prose would make the reader hold four or more relationships at once: fan-out and fan-in, a call path across a process boundary, a protocol between three or more parties, or a state machine. Use a numbered list for three steps or fewer and a table for a flat taxonomy.
 - Put one sentence under each diagram stating its takeaway. The diagram shows structure; the sentence gives the point.
-- Use an embedded Mermaid block or a standalone SVG file next to the page. Give an SVG its own background so it reads in light and dark themes. Text-art diagrams in code blocks don't render well.
+- Use an embedded Mermaid block or a standalone SVG file. Give an SVG its own background so it reads in light and dark themes. Text-art diagrams in code blocks don't render well.
 - Label every edge with what it means. Use a box or subgraph only for a real boundary, such as a process or a storage tier.
 
 ## Mechanics
