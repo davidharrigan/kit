@@ -1,9 +1,10 @@
 # Ollama (a nix-darwin module, used by flake.nix): with kit.ollama.enable,
 # installs Ollama.app and runs its `ollama serve` as the primary user from
 # boot, before anyone logs in. The app's build carries the MLX runtime, which
-# models such as qwen4 run on; nixpkgs' build has none. The app itself never
-# opens, so its own server and updater stay off. Models live in that user's ~/.ollama. kit.ollama.host
-# sets the address it listens on, for the server and the CLI alike.
+# models such as qwen4 run on; nixpkgs' build has none. The app opens only
+# once, for Gatekeeper's approval (see the daemon below), so its own server and
+# updater stay off. Models live in that user's ~/.ollama. kit.ollama.host sets
+# the address it listens on, for the server and the CLI alike.
 { config, lib, ... }:
 let
   user = config.system.primaryUser;
@@ -37,6 +38,12 @@ in
       OLLAMA_HOST = config.kit.ollama.host;
     };
 
+    # Gatekeeper must approve Ollama.app once before this daemon can start:
+    # the cask installs it quarantined, and at boot no one is logged in to
+    # answer the first-launch prompt, so the daemon fails with OS_REASON_EXEC.
+    # After the first switch, open Ollama.app once from a desktop session
+    # (Screen Sharing works), then quit it. Homebrew carries the approval over
+    # to upgrades signed by the same developer.
     launchd.daemons.ollama = {
       serviceConfig = {
         ProgramArguments = [
