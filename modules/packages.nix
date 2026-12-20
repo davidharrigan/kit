@@ -50,6 +50,7 @@
   homebrew.brews = [
     "crit"
     "herdr"
+    "hunk"
     "skillshare"
   ];
 
