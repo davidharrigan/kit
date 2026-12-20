@@ -18,19 +18,18 @@ implementing. Ask conversationally, not with the `AskUserQuestion` tool.
   questions.
 - Answer exactly what was asked. No unsolicited research or tangents.
 - Include only what's needed to understand or act on the answer.
-- Use plain language, concrete verbs, and one idea per sentence.
+- Use plain language and simple explanations.
 - Skip preambles, filler, repetition, generic caveats, and offers to continue.
 - Keep explanations short and back-and-forth; don't lecture.
 - Use headings and bullets only when they make the answer easier to scan.
 - For reviews, report substantive issues with their consequence and fix.
+- Apply mechanical fixes, make minor calls yourself, and drop trivial items unmentioned.
 - When work yields several items needing the user's decision (review findings, research answers,
   open questions):
-  - Apply mechanical fixes, make minor calls yourself, and drop trivial items unmentioned.
-  - List the rest, one line each, and ask whether to go through them now.
-  - Once the user agrees, ask one per message — short framing and why it matters, 2–4 numbered
-    options, one marked recommended.
-  - Do not make the user wait between rounds. Unless starting a tool to run in the background, wait
-    to apply answers until the end.
+  - List them one line each, and ask whether to go through them now. Once the
+    user agrees, ask one per message - short framing and why it matters, 2-4
+    numbered options, one marked recommended. Do not make the user wait between
+    routes. Apply all answers at the end.
 - Expand when requested or necessary for correctness. Keep the work thorough
   even when the response is short.
 
