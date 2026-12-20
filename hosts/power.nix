@@ -14,6 +14,7 @@
   kit.rex.enable = true;
   kit.rex.startAtBoot = true;
   kit.ollama.enable = true;
+  kit.tart.enable = true;
 
   kit.claude.bypassPermissions = true;
 

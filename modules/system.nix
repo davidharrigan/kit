@@ -22,7 +22,7 @@ in
     description = "The existing macOS account that kit sets up: its defaults, Homebrew and dotfiles.";
   };
 
-  options.kit.autoUpdate.enable = lib.mkEnableOption "installing macOS, security and App Store updates automatically";
+  options.kit.autoUpdate.enable = lib.mkEnableOption "installing macOS, security, App Store and Homebrew updates automatically";
 
   config = lib.mkMerge [
     {
@@ -91,7 +91,7 @@ in
           # complete sets "uninstall".
           cleanup = lib.mkDefault "none";
           autoUpdate = false;
-          upgrade = false;
+          upgrade = lib.mkDefault false;
         };
         taps = builtins.attrNames config.nix-homebrew.taps;
       };
@@ -101,6 +101,9 @@ in
     }
 
     (lib.mkIf config.kit.autoUpdate.enable {
+      # Each switch upgrades outdated Homebrew packages to the versions in the
+      # taps flake.lock pins, so new versions arrive with `just update`.
+      homebrew.onActivation.upgrade = true;
       # Updates may reboot the machine.
       system.defaults.SoftwareUpdate.AutomaticallyInstallMacOSUpdates = true;
       # System-wide domains: activation runs as root.
