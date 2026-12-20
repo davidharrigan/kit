@@ -15,6 +15,16 @@
   kit.rex.startAtBoot = true;
   kit.ollama.enable = true;
   kit.tart.enable = true;
+  # The agents' VM. The router gives this MAC address its reserved address on
+  # the agents' network, which the VM joins through en0.
+  kit.tart.vms.agent = {
+    image = "ghcr.io/cirruslabs/ubuntu:24.04@sha256:75001c2e0ea63072289de58673c439d8d177f0b5404b1002f213b5286c703679";
+    cpu = 4;
+    memory = 8192;
+    diskSize = 60;
+    mac = "7a:70:00:00:00:10";
+    network = "en0";
+  };
 
   kit.claude.bypassPermissions = true;
 
