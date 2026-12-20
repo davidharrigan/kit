@@ -14,7 +14,6 @@ let
   # and ~/.config keep their local contents.
   wholeDirs = [
     "env"
-    "completion"
     "config/nvim"
   ];
 
