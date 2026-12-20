@@ -14,7 +14,7 @@
   kit.rex.startAtBoot = true;
   kit.ollama.enable = true;
 
-  home-manager.users.david.kit.claude.bypassPermissions = true;
+  kit.claude.bypassPermissions = true;
 
   environment.systemPackages = [ pkgs.nodejs ];
 

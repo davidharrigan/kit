@@ -10,7 +10,6 @@
     cargo
     clippy
     d2
-    direnv
     eza
     fd
     ffmpeg

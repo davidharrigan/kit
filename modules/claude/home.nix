@@ -1,9 +1,14 @@
-# Claude Code (a home-manager module, imported by home.nix): links the files
+# Claude Code (a home-manager module, loaded by darwin.nix): links the files
 # here into ~/.claude and pins settings.pinned.json into
 # ~/.claude/settings.json (see modules/pinned.nix). Keys not pinned (effort
 # level, for one) are left as Claude Code wrote them. CLAUDE.md, skills/ and
 # agents/ come from agents/ (see modules/agents.nix).
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  osConfig,
+  ...
+}:
 let
   # Linked into ~/.claude.
   entries = [
@@ -13,23 +18,20 @@ let
     "hooks"
   ];
 
-  link = rel: config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/src/kit/modules/claude/${rel}";
+  link =
+    rel:
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/src/kit/modules/claude/${rel}";
 
   pinned = lib.importJSON ./settings.pinned.json;
 in
 {
-  options.kit.claude.bypassPermissions = lib.mkEnableOption ''
-    starting Claude Code in bypass-permissions mode, without the startup
-    warning. Ask rules still prompt in that mode, so only the ones guarding
-    destructive or exfiltrating commands are kept'';
-
   config = {
     kit.pinned.claude = {
       path = "${config.home.homeDirectory}/.claude/settings.json";
       format = "json";
       settings = lib.mkMerge [
         pinned
-        (lib.mkIf config.kit.claude.bypassPermissions {
+        (lib.mkIf osConfig.kit.claude.bypassPermissions {
           permissions.defaultMode = "bypassPermissions";
           permissions.ask = lib.mkForce (
             lib.subtractLists [

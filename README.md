@@ -22,9 +22,10 @@ modules/               shared by every host
   agents.nix           links agents/ into ~/.claude, ~/.agents and ~/.codex
   ssh.nix              optional features, off unless a host enables them
   always-on.nix
+  services.nix         kit.services: launchd daemons run from boot
   <tool>/              a tool that needs Nix logic, split by platform:
-    home.nix           its config (home-manager, imported by home.nix)
-    darwin.nix         its macOS install (nix-darwin, listed in flake.nix)
+    darwin.nix         installs it and loads home.nix (nix-darwin, listed in flake.nix)
+    home.nix           its config (home-manager)
 docs/
   nix.md               install Nix, bootstrap a Mac, rollback
   post-install.md      steps to do by hand after the first apply

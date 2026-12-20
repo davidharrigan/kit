@@ -1,4 +1,4 @@
-# Codex (a home-manager module, imported by home.nix): links keybindings.json
+# Codex (a home-manager module, loaded by darwin.nix): links keybindings.json
 # into ~/.codex and pins config.pinned.toml into ~/.codex/config.toml (see
 # modules/pinned.nix). Keys not pinned (project trust, reasoning effort, for
 # example) are left as Codex wrote them.
