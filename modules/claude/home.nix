@@ -1,8 +1,8 @@
 # Claude Code (a home-manager module, imported by home.nix): links the files
 # here into ~/.claude and pins settings.pinned.json into
 # ~/.claude/settings.json (see modules/pinned.nix). Keys not pinned (effort
-# level, for one) are left as Claude Code wrote them. Skillshare owns
-# CLAUDE.md, skills/ and agents/ (see docs/post-install.md).
+# level, for one) are left as Claude Code wrote them. CLAUDE.md, skills/ and
+# agents/ come from agents/ (see modules/agents.nix).
 { config, lib, ... }:
 let
   # Linked into ~/.claude.

@@ -13,7 +13,7 @@ build:
 diff: build
     nix store diff-closures /run/current-system ./result
 
-# Diff each pinned config file (Claude, Codex, skillshare) against what apply writes.
+# Diff each pinned config file (Claude, Codex) against what apply writes.
 pinned-diff:
     @"$(nix build --no-link --print-out-paths .#darwinConfigurations.{{host}}.config.home-manager.users.$USER.kit.pinnedDiff)"
 
@@ -32,18 +32,14 @@ check:
 capture:
     ./baseline/capture.sh
 
-# Setup after the first apply: Oh My Zsh, then credentials and post-install.
+# Setup after the first apply: Oh My Zsh, then credentials.
 # -i is passed to credentials.
-bootstrap *args: && (credentials args) post-install
+bootstrap *args: && (credentials args)
     ./scripts/bootstrap.sh
 
 # gh sign-in and GitHub SSH key. -i also offers to sign in again.
 credentials *args:
     ./scripts/credentials.sh {{args}}
-
-# Setup that needs david's GitHub SSH key: pulls and syncs the skillshare repo.
-post-install:
-    ./scripts/post-install.sh
 
 rollback:
     sudo darwin-rebuild --rollback

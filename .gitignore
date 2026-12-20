@@ -14,7 +14,7 @@ result
 # machine capture output (local only; capture.sh is tracked)
 baseline/*/
 
-/modules/claude/skills/synced
+/agents/**/node_modules/
 
 /*/env/*.env
 *.local.json

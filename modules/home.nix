@@ -43,10 +43,10 @@ in
 {
   imports = [
     ./pinned.nix
+    ./agents.nix
     ./claude/home.nix
     ./codex/home.nix
     ./direnv/home.nix
-    ./skillshare/home.nix
   ];
 
   config = {

@@ -66,8 +66,7 @@ just apply
 just bootstrap -i
 ```
 
-`just bootstrap` installs Oh My Zsh, then runs `just credentials` and
-`just post-install`. Safe to re-run; it only asks for input it needs. With `-i`
+`just bootstrap` installs Oh My Zsh, then runs `just credentials`. Safe to re-run; it only asks for input it needs. With `-i`
 it also offers to redo the gh sign-in.
 
 Then follow [post-install.md](post-install.md).
