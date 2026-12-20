@@ -2,7 +2,7 @@
 # ~/.config/rex, then runs `rex skill setup`, which installs Rex's skill and
 # SessionStart hook into Claude Code and Codex. The rex CLI ships inside Rex's
 # server, which appears after Rex first launches; until then the step is
-# skipped. The app itself is installed by desktop.nix.
+# skipped. darwin.nix installs the app.
 { config, lib, ... }:
 let
   rex = "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex";

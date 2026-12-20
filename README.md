@@ -15,7 +15,7 @@ dots/                  dotfiles, linked into $HOME
 agents/                AGENTS.md, skills and subagents for Claude Code and Codex
 modules/               shared by every host
   packages.nix         CLI tools: nixpkgs, brews, CLI casks
-  desktop.nix          GUI apps, fonts, Rex (kit.desktop.enable)
+  desktop.nix          GUI apps, fonts (kit.desktop.enable)
   macos.nix            macOS defaults, applied to every user
   system.nix           Nix, users, Touch ID, Homebrew setup
   home.nix             links everything in dots/ into $HOME
