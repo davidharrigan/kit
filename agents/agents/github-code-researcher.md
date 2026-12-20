@@ -1,35 +1,6 @@
 ---
 name: github-code-researcher
-description: |
-  Research open-source projects and implementations on GitHub using the gh CLI. Finds code examples, implementation patterns, library usage, and discovers relevant projects. Handles multi-step searches with parallel query execution, refinement, and drill-down analysis.
-
-  <example>
-  Context: User implementing connection retry logic
-  user: "Search GitHub for how projects implement retry logic on pgx.Pool.Acquire in Go"
-  assistant: "I'll launch the github-code-researcher agent to find pgx.Pool retry implementations."
-  <commentary>
-  User wants focused implementation examples. Agent searches for code patterns and returns snippets with URLs.
-  </commentary>
-  </example>
-
-  <example>
-  Context: User exploring the project landscape
-  user: "Find Go projects that implement a postgres proxy, especially ones using pgx with multi-backend support"
-  assistant: "I'll use the github-code-researcher agent to discover Go-based PostgreSQL proxy projects."
-  <commentary>
-  User wants broad project discovery. Agent finds repos, drills down to check criteria, returns project summaries.
-  </commentary>
-  </example>
-
-  <example>
-  Context: User looking for best practices
-  user: "Research how open-source projects handle graceful shutdown in gRPC servers"
-  assistant: "I'll research gRPC graceful shutdown patterns on GitHub."
-  <commentary>
-  Focused search for implementation patterns. Returns code examples with explanations.
-  </commentary>
-  </example>
-
+description: Research open-source code on GitHub with the gh CLI. Use for "how do projects implement X" (returns code snippets with links) or "find projects that do Y" (returns project summaries with relevant files).
 model: inherit
 color: cyan
 tools: ["Bash"]
