@@ -29,6 +29,10 @@
       url = "github:nikitabobko/homebrew-tap";
       flake = false;
     };
+    homebrew-openai = {
+      url = "github:openai/homebrew-tools";
+      flake = false;
+    };
   };
 
   outputs =
@@ -50,6 +54,7 @@
             ./modules/direnv/darwin.nix
             ./modules/ollama/darwin.nix
             ./modules/rex/darwin.nix
+            ./modules/tart/darwin.nix
             ./hosts/${host}.nix
           ];
         };

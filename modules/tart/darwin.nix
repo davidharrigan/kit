@@ -1,0 +1,134 @@
+# Tart (a nix-darwin module, used by flake.nix): with kit.tart.enable installs
+# Tart from the openai/tools tap, and runs each VM in kit.tart.vms as the
+# primary user. Tart's license, FSL-1.1-ALv2, allows internal use.
+#
+# Each VM gets a `tart-<name>` command, which creates the VM from its image
+# when missing, applies its settings and runs it in the foreground (start.sh),
+# and, with autostart, a launchd user agent that runs that command and
+# restarts it when it stops. User agents load at a GUI login. Tart starts VMs
+# only while the login keychain is unlocked.
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
+let
+  cfg = config.kit.tart;
+  user = config.system.primaryUser;
+  home = config.users.users.${user}.home;
+
+  vmOptions = {
+    options = {
+      image = lib.mkOption {
+        type = lib.types.str;
+        example = "ghcr.io/cirruslabs/ubuntu:24.04@sha256:…";
+        description = "OCI image the VM is cloned from when it doesn't exist. Pin it by digest.";
+      };
+      cpu = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 4;
+        description = "Number of CPUs.";
+      };
+      memory = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 8192;
+        description = "Memory in MiB. Tart has no memory balloon, so the VM holds all of it while it runs.";
+      };
+      diskSize = lib.mkOption {
+        type = lib.types.nullOr lib.types.ints.positive;
+        default = null;
+        description = "Disk size in GB; null keeps the image's. Tart only grows disks, so a smaller value is ignored with a warning.";
+      };
+      mac = lib.mkOption {
+        type = lib.types.nullOr (lib.types.strMatching "([0-9a-f]{2}:){5}[0-9a-f]{2}");
+        default = null;
+        description = "Fixed MAC address, so a router can reserve an address for the VM. null keeps the one Tart assigned.";
+      };
+      network = lib.mkOption {
+        type = lib.types.either (lib.types.enum [ "nat" ]) lib.types.str;
+        default = "nat";
+        example = "en0";
+        description = ''"nat" for Tart's shared network, or a host interface to bridge to.'';
+      };
+      autostart = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Run the VM from a launchd user agent that restarts it when it stops.";
+      };
+      extraRunFlags = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Extra arguments to `tart run`.";
+      };
+    };
+  };
+
+  # The settings go in as shell variables ahead of start.sh.
+  command =
+    name: vm:
+    pkgs.writeShellApplication {
+      name = "tart-${name}";
+      runtimeInputs = [ pkgs.jq ];
+      text = ''
+        vm=${lib.escapeShellArg name}
+        image=${lib.escapeShellArg vm.image}
+        cpu=${toString vm.cpu}
+        memory=${toString vm.memory}
+        disk_size=${lib.optionalString (vm.diskSize != null) (toString vm.diskSize)}
+        mac=${lib.escapeShellArg (lib.optionalString (vm.mac != null) vm.mac)}
+        network=${lib.escapeShellArg vm.network}
+        extra_run_flags=(${lib.escapeShellArgs vm.extraRunFlags})
+
+        ${builtins.readFile ./start.sh}
+      '';
+    };
+
+  commands = lib.mapAttrs command cfg.vms;
+in
+{
+  options.kit.tart = {
+    # Turning this off removes the tap and Tart in one switch, which fails:
+    # Homebrew can't uninstall a formula whose tap is already gone. Run
+    # `brew uninstall tart softnet` first.
+    enable = lib.mkEnableOption "Tart and the VMs in kit.tart.vms";
+    vms = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.submodule vmOptions);
+      default = { };
+      description = "VMs to create and run, by name.";
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    nix-homebrew.taps."openai/homebrew-tools" = inputs.homebrew-openai;
+    # softnet is Tart's dependency from the same tap; listing it makes
+    # `brew bundle` trust it, which Homebrew requires for every formula from a
+    # non-official tap.
+    homebrew.brews = [
+      "openai/tools/tart"
+      "openai/tools/softnet"
+    ];
+
+    environment.systemPackages = lib.attrValues commands;
+
+    launchd.user.agents = lib.mapAttrs' (
+      name: vm:
+      let
+        log = "${home}/Library/Logs/tart-${name}.log";
+      in
+      lib.nameValuePair "tart-${name}" {
+        serviceConfig = {
+          ProgramArguments = [ (lib.getExe commands.${name}) ];
+          RunAtLoad = true;
+          KeepAlive = true;
+          # Waits between restarts, so a VM that can't start (a locked
+          # keychain, a bad image) doesn't spin.
+          ThrottleInterval = 30;
+          StandardOutPath = log;
+          StandardErrorPath = log;
+        };
+      }
+    ) (lib.filterAttrs (_: vm: vm.autostart) cfg.vms);
+  };
+}
