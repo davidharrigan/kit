@@ -19,6 +19,11 @@ in
   config = lib.mkIf config.kit.rex.enable {
     # launchd needs the server in the foreground, so this runs `rex server run`
     # with the arguments and environment Rex's own launchd job uses.
+    # Gatekeeper must approve Rex.app once before this job can start: the cask
+    # installs it quarantined, and at boot no one is logged in to answer the
+    # first-launch prompt, so the job fails with OS_REASON_EXEC. After the
+    # first switch, open Rex.app once from a desktop session (Screen Sharing
+    # works).
     launchd.daemons.rex-server = lib.mkIf config.kit.rex.startAtBoot {
       serviceConfig = {
         UserName = user;
