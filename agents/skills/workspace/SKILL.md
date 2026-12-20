@@ -38,6 +38,7 @@ YYYY-MM-DD-HHmm-<title>/
 - Keep one `report.md`. To replace a version, move the old one to `archive/` with a date suffix.
 - Put bulk output in `data/`: log dumps, metrics series, query results, cloned source. Add other folders only when the task needs them.
 - Write every document in Markdown. A standalone HTML page is fine as an extra view of a Markdown document, but never as its only copy.
+- Write each paragraph and each list item on one line, and let the editor wrap it. Tables, code blocks and frontmatter keep their own line structure. Don't copy the 80-column wrapping that some repo docs use.
 
 ## Index note
 
