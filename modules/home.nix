@@ -47,6 +47,7 @@ in
     ./claude/home.nix
     ./codex/home.nix
     ./direnv/home.nix
+    ./rex/home.nix
   ];
 
   config = {
