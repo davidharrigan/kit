@@ -45,6 +45,7 @@
             ./modules/desktop.nix
             ./modules/ssh.nix
             ./modules/always-on.nix
+            ./modules/services.nix
             ./modules/claude/darwin.nix
             ./modules/codex/darwin.nix
             ./modules/ollama/darwin.nix

@@ -3,8 +3,7 @@
 # before anyone logs in. home.nix holds its config and installs its agent skill.
 { config, lib, ... }:
 let
-  user = config.system.primaryUser;
-  home = config.users.users.${user}.home;
+  home = config.users.users.${config.system.primaryUser}.home;
   # The cask links this to the rex CLI inside Rex.app.
   rex = "/opt/homebrew/bin/rex";
   rexSocket = "unix://${home}/Library/Application Support/rex/server.sock";
@@ -17,46 +16,38 @@ in
   };
 
   config = lib.mkIf config.kit.rex.enable {
-    # launchd needs the server in the foreground, so this runs `rex server run`
-    # with the arguments and environment Rex's own launchd job uses.
-    launchd.daemons.rex-server = lib.mkIf config.kit.rex.startAtBoot {
-      serviceConfig = {
-        UserName = user;
-        ProgramArguments = [
-          rex
-          "server"
-          "run"
-          "--listen"
-          rexSocket
-          "--log-max-size"
-          "50MiB"
-          "--max-sessions"
-          "64"
-          "--max-blocks"
-          "1024"
-          "--max-windows"
-          "64"
-          "--max-panes"
-          "64"
-          "--log-format"
-          "text"
-        ];
-        WorkingDirectory = home;
-        EnvironmentVariables = {
-          HOME = home;
-          USER = user;
-          LOGNAME = user;
-          SHELL = "/bin/zsh";
-          PATH = "/usr/bin:/bin:/usr/sbin:/sbin";
-          REX_SERVER = rexSocket;
-          REX_SERVER_LOG_PATH = rexLog;
-        };
-        RunAtLoad = true;
-        KeepAlive = true;
-        StandardOutPath = rexLog;
-        StandardErrorPath = rexLog;
+    # Runs the server in the foreground with the arguments and environment
+    # Rex's own launchd job uses.
+    kit.services.rex-server = lib.mkIf config.kit.rex.startAtBoot {
+      command = [
+        rex
+        "server"
+        "run"
+        "--listen"
+        rexSocket
+        "--log-max-size"
+        "50MiB"
+        "--max-sessions"
+        "64"
+        "--max-blocks"
+        "1024"
+        "--max-windows"
+        "64"
+        "--max-panes"
+        "64"
+        "--log-format"
+        "text"
+      ];
+      log = rexLog;
+      environment = {
+        SHELL = "/bin/zsh";
+        PATH = "/usr/bin:/bin:/usr/sbin:/sbin";
+        REX_SERVER = rexSocket;
+        REX_SERVER_LOG_PATH = rexLog;
       };
     };
+
+    home-manager.users.${config.system.primaryUser} = ./home.nix;
 
     # The cask auto-updates, so Rex's own updater keeps it current.
     homebrew.casks = [ "rex-app" ];

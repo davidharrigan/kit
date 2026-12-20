@@ -1,19 +1,14 @@
-# Rex (a home-manager module, imported by home.nix): with kit.rex.enable on the
-# host, sets Rex's defaults, links init.lua into ~/.config/rex, then runs
+# Rex (a home-manager module, loaded by darwin.nix when kit.rex.enable is on):
+# sets Rex's defaults, links init.lua into ~/.config/rex, then runs
 # `rex skill setup`, which installs Rex's skill and SessionStart hook into
 # Claude Code and Codex. The step is skipped when the rex CLI, which the
 # rex-app cask links into Homebrew, is missing. darwin.nix installs the app.
-{
-  config,
-  lib,
-  osConfig,
-  ...
-}:
+{ config, lib, ... }:
 let
   rex = "/opt/homebrew/bin/rex";
 in
 {
-  config = lib.mkIf osConfig.kit.rex.enable {
+  config = {
     targets.darwin.defaults = {
       "com.superlogical.rex"."Workspace.terminalFontName" = "Ioskeley Mono Term";
       "com.superlogical.rex"."Workspace.sidebarSwipe" = "off";
