@@ -7,6 +7,9 @@
 # and, with autostart, a launchd user agent that runs that command and
 # restarts it when it stops. User agents load at a GUI login. Tart starts VMs
 # only while the login keychain is unlocked.
+#
+# `tart-guest-setup <vm>` sets up a running Linux guest: Nix, kit and the
+# home-manager config in guest.nix (homeConfigurations.tart-guest).
 {
   config,
   lib,
@@ -86,6 +89,11 @@ let
     };
 
   commands = lib.mapAttrs command cfg.vms;
+
+  guestSetup = pkgs.writeShellApplication {
+    name = "tart-guest-setup";
+    text = builtins.readFile ./guest-setup.sh;
+  };
 in
 {
   options.kit.tart = {
@@ -110,7 +118,7 @@ in
       "openai/tools/softnet"
     ];
 
-    environment.systemPackages = lib.attrValues commands;
+    environment.systemPackages = lib.attrValues commands ++ [ guestSetup ];
 
     launchd.user.agents = lib.mapAttrs' (
       name: vm:
