@@ -10,6 +10,7 @@
   kit.alwaysOn.enable = true;
 
   kit.desktop.enable = true;
+  kit.rex.server.enable = true;
 
   home-manager.users.david.kit.claude.bypassPermissions = true;
 
