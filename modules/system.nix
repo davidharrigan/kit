@@ -77,7 +77,6 @@ in
         "homebrew/homebrew-core" = inputs.homebrew-core;
         "homebrew/homebrew-cask" = inputs.homebrew-cask;
         "nikitabobko/homebrew-tap" = inputs.homebrew-nikitabobko;
-        "openai/homebrew-tools" = inputs.homebrew-openai;
       };
     };
 
@@ -85,8 +84,9 @@ in
     homebrew = {
       enable = true;
       onActivation = {
-        # "none" leaves unlisted formulae/casks installed. Switch to "zap" once the lists are complete.
-        cleanup = "none";
+        # "none" leaves unlisted formulae/casks installed. A host whose lists are
+        # complete sets "uninstall".
+        cleanup = lib.mkDefault "none";
         autoUpdate = false;
         upgrade = false;
       };
