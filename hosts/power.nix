@@ -10,7 +10,8 @@
   kit.alwaysOn.enable = true;
 
   kit.desktop.enable = true;
-  kit.rex.server.enable = true;
+  kit.rex.enable = true;
+  kit.rex.startAtBoot = true;
   kit.ollama.enable = true;
 
   home-manager.users.david.kit.claude.bypassPermissions = true;
