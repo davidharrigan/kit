@@ -64,5 +64,8 @@
         "chainsaw"
         "power"
       ] mkHost;
+
+      # The Linux Tart guests' home (modules/tart/guest-setup.sh applies it).
+      homeConfigurations.tart-guest = import ./modules/tart/guest.nix { inherit inputs; };
     };
 }
