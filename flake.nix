@@ -47,6 +47,7 @@
             ./modules/always-on.nix
             ./modules/claude/darwin.nix
             ./modules/codex/darwin.nix
+            ./modules/ollama/darwin.nix
             ./modules/rex/darwin.nix
             ./hosts/${host}.nix
           ];
