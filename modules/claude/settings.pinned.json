@@ -183,5 +183,6 @@
   "editorMode": "vim",
   "autoCompactEnabled": false,
   "remoteControlAtStartup": false,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "syncClaudeAiSkills": false
 }
