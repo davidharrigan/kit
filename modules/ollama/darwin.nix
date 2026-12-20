@@ -1,6 +1,6 @@
 # Ollama (a nix-darwin module, used by flake.nix): with kit.ollama.enable,
-# installs the CLI and runs `ollama serve` from boot as a kit.services entry.
-# Models live in the primary user's ~/.ollama.
+# installs the CLI and runs `ollama serve` as the primary user from boot,
+# before anyone logs in. Models live in that user's ~/.ollama.
 {
   config,
   lib,
@@ -8,7 +8,9 @@
   ...
 }:
 let
-  home = config.users.users.${config.system.primaryUser}.home;
+  user = config.system.primaryUser;
+  home = config.users.users.${user}.home;
+  log = "${home}/Library/Logs/ollama.log";
 in
 {
   options.kit.ollama.enable = lib.mkEnableOption "the Ollama server running from boot";
@@ -16,12 +18,18 @@ in
   config = lib.mkIf config.kit.ollama.enable {
     environment.systemPackages = [ pkgs.ollama ];
 
-    kit.services.ollama = {
-      command = [
-        (lib.getExe pkgs.ollama)
-        "serve"
-      ];
-      log = "${home}/Library/Logs/ollama.log";
+    # `command` waits for /nix/store to mount before starting, which a boot
+    # daemon needs.
+    launchd.daemons.ollama = {
+      command = "${lib.getExe pkgs.ollama} serve";
+      serviceConfig = {
+        UserName = user;
+        EnvironmentVariables.HOME = home;
+        RunAtLoad = true;
+        KeepAlive = true;
+        StandardOutPath = log;
+        StandardErrorPath = log;
+      };
     };
   };
 }
