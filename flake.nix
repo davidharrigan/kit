@@ -29,10 +29,6 @@
       url = "github:nikitabobko/homebrew-tap";
       flake = false;
     };
-    homebrew-openai = {
-      url = "github:openai/homebrew-tools";
-      flake = false;
-    };
   };
 
   outputs =
@@ -58,7 +54,6 @@
     in
     {
       darwinConfigurations = nixpkgs.lib.genAttrs [
-        "agent"
         "chainsaw"
         "power"
       ] mkHost;

@@ -25,8 +25,6 @@ modules/               shared by every host
   <tool>/              a tool that needs Nix logic, split by platform:
     home.nix           its config (home-manager, imported by home.nix)
     darwin.nix         its macOS install (nix-darwin, listed in flake.nix)
-scripts/
-  agent-vm.sh          builds and starts the agents' VM on power
 docs/
   nix.md               install Nix, bootstrap a Mac, rollback
   post-install.md      steps to do by hand after the first apply

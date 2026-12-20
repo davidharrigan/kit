@@ -86,22 +86,6 @@
         "type": "github"
       }
     },
-    "homebrew-openai": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797571586,
-        "narHash": "sha256-Q6WL9nwFMd3YCrX5RQCLlBfdjNhwyxidtkQ8a23Mjmc=",
-        "owner": "openai",
-        "repo": "homebrew-tools",
-        "rev": "610bf10992efab439f873b336af7df88276b6ff4",
-        "type": "github"
-      },
-      "original": {
-        "owner": "openai",
-        "repo": "homebrew-tools",
-        "type": "github"
-      }
-    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -163,7 +147,6 @@
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
         "homebrew-nikitabobko": "homebrew-nikitabobko",
-        "homebrew-openai": "homebrew-openai",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs"
