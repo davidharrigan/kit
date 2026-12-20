@@ -1,6 +1,6 @@
 # Sets up a running Linux Tart guest from the host, over Tart's guest agent:
-# installs Nix, clones kit and applies homeConfigurations.tart-guest
-# (guest.nix), then limits SSH to keys. The keys are the host user's own and
+# names the guest after the VM, installs Nix, clones kit and applies
+# homeConfigurations.tart-guest (guest.nix), then limits SSH to keys. The keys are the host user's own and
 # the ones kit lets into the host. Safe to re-run: each step skips what's done.
 #
 #   tart-guest-setup <vm> [kit-ref]   kit-ref defaults to main
@@ -20,11 +20,17 @@ if [ -z "$keys" ]; then
   exit 1
 fi
 
-"$tart" exec -i "$vm" /bin/bash -s -- "$ref" "$keys" <<'GUEST'
+"$tart" exec -i "$vm" /bin/bash -s -- "$vm" "$ref" "$keys" <<'GUEST'
 set -euo pipefail
-ref=$1
-keys=$2
+name=$1
+ref=$2
+keys=$3
 cd "$HOME"
+
+# The image calls every guest ubuntu.
+if [ "$(hostname)" != "$name" ]; then
+  sudo hostnamectl set-hostname "$name"
+fi
 
 if [ ! -d /nix ]; then
   curl -sSfL https://artifacts.nixos.org/nix-installer | sh -s -- install --enable-flakes --no-confirm
