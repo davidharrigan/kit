@@ -6,9 +6,9 @@
 # when missing, applies its settings and runs it in the foreground (start.sh),
 # and, with autostart, a launchd user agent that runs that command and
 # restarts it when it stops. Tart starts VMs only while the login keychain is
-# unlocked. The agent loads at a GUI login; without one, after
-# `security unlock-keychain login.keychain`, load it over SSH with
-# `launchctl bootstrap user/$(id -u) ~/Library/LaunchAgents/org.nixos.tart-<name>.plist`.
+# unlocked. The agent loads at a GUI login; without one, the primary user's
+# first interactive SSH login asks for the password, unlocks the keychain and
+# loads it.
 #
 # `tart-guest-setup <vm>` sets up a running Linux guest: Nix, kit and the
 # home-manager config in guest.nix (homeConfigurations.tart-guest).
@@ -92,6 +92,9 @@ let
 
   commands = lib.mapAttrs command cfg.vms;
 
+  autostartVms = lib.filterAttrs (_: vm: vm.autostart) cfg.vms;
+  autostartLabels = map (name: "org.nixos.tart-${name}") (lib.attrNames autostartVms);
+
   guestSetup = pkgs.writeShellApplication {
     name = "tart-guest-setup";
     text = builtins.readFile ./guest-setup.sh;
@@ -122,6 +125,28 @@ in
 
     environment.systemPackages = lib.attrValues commands ++ [ guestSetup ];
 
+    # Without a GUI login nothing loads the VMs' agents, so the primary user's
+    # first interactive SSH login does it: it asks for the password to unlock
+    # the login keychain, then bootstraps each agent that isn't loaded.
+    programs.zsh.loginShellInit = lib.mkIf (autostartLabels != [ ]) ''
+      if [[ -o interactive && -t 0 && -n $SSH_CONNECTION && $USER == ${lib.escapeShellArg user} ]]; then
+        __kit_tart_missing=()
+        for __kit_tart_label in ${lib.escapeShellArgs autostartLabels}; do
+          launchctl print "user/$UID/$__kit_tart_label" >/dev/null 2>&1 ||
+            __kit_tart_missing+=("$__kit_tart_label")
+        done
+        if (( ''${#__kit_tart_missing} )); then
+          print "Tart VMs not running: unlock the login keychain to start them."
+          if security unlock-keychain login.keychain; then
+            for __kit_tart_label in $__kit_tart_missing; do
+              launchctl bootstrap "user/$UID" "$HOME/Library/LaunchAgents/$__kit_tart_label.plist"
+            done
+          fi
+        fi
+        unset __kit_tart_missing __kit_tart_label
+      fi
+    '';
+
     launchd.user.agents = lib.mapAttrs' (
       name: vm:
       let
@@ -145,6 +170,6 @@ in
           StandardErrorPath = log;
         };
       }
-    ) (lib.filterAttrs (_: vm: vm.autostart) cfg.vms);
+    ) autostartVms;
   };
 }
