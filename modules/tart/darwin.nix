@@ -23,8 +23,8 @@ let
     options = {
       image = lib.mkOption {
         type = lib.types.str;
-        example = "ghcr.io/cirruslabs/ubuntu:24.04@sha256:…";
-        description = "OCI image the VM is cloned from when it doesn't exist. Pin it by digest.";
+        example = "ghcr.io/cirruslabs/ubuntu@sha256:…";
+        description = "OCI image the VM is cloned from when it doesn't exist. Pin it by digest, with no tag: Tart takes a tag or a digest, not both.";
       };
       cpu = lib.mkOption {
         type = lib.types.ints.positive;
