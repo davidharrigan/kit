@@ -27,10 +27,13 @@ keys=$2
 cd "$HOME"
 
 if [ ! -d /nix ]; then
-  curl -sSfL https://artifacts.nixos.org/nix-installer | sh -s -- install --no-confirm
+  curl -sSfL https://artifacts.nixos.org/nix-installer | sh -s -- install --enable-flakes --no-confirm
 fi
 # shellcheck disable=SC1091
 . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+# Also covers a Nix installed without flakes, and the nix calls home-manager
+# makes itself.
+export NIX_CONFIG="experimental-features = nix-command flakes"
 
 if [ ! -d src/kit ]; then
   git clone --branch "$ref" https://github.com/davidharrigan/kit.git src/kit
@@ -39,8 +42,7 @@ else
   git -C src/kit checkout -q "$ref"
   git -C src/kit merge -q --ff-only "origin/$ref"
 fi
-nix --extra-experimental-features "nix-command flakes" run \
-  github:nix-community/home-manager/release-26.05 -- \
+nix run github:nix-community/home-manager/release-26.05 -- \
   switch -b before-hm --flake "$HOME/src/kit#tart-guest"
 
 # SSH by key only: the image ships admin with the password admin.
