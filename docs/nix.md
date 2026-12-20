@@ -27,7 +27,7 @@ curl -sSfL https://artifacts.nixos.org/nix-installer | sh -s -- install --enable
    find ~ -maxdepth 4 \( -path ~/Library -o -path ~/src -o -path ~/.Trash \) -prune \
      -o -type l -lname '*src/kit/dots*' -print -delete
    # git-ignored, so not linked by Nix; keep it as a plain local file
-   cp modules/dots/claude/settings.local.json ~/.claude/
+   cp modules/claude/settings.local.json ~/.claude/
    ```
 
 3. Apps installed by hand that are also in a cask list make `brew bundle`
@@ -48,7 +48,7 @@ curl -sSfL https://artifacts.nixos.org/nix-installer | sh -s -- install --enable
      casks. home-manager renames regular files in its way to `<file>.before-hm`.
 
 5. In a new shell, uninstall Homebrew formulae that now come from Nix
-   (compare `brew leaves` with `modules/packages.nix`), then `brew autoremove`.
+   (compare `brew leaves` with `homebrew.brews` in `modules/`), then `brew autoremove`.
    While both exist, the Homebrew copy wins on PATH.
 
 ## Bootstrap: fresh Mac
@@ -66,8 +66,7 @@ just apply
 just bootstrap -i
 ```
 
-`just bootstrap` installs Oh My Zsh, then runs `just credentials` and
-`just post-install`. Safe to re-run; it only asks for input it needs. With `-i`
+`just bootstrap` installs Oh My Zsh, then runs `just credentials`. Safe to re-run; it only asks for input it needs. With `-i`
 it also offers to redo the gh sign-in.
 
 Then follow [post-install.md](post-install.md).

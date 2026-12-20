@@ -1,11 +1,12 @@
 # Codex stores credentials and runtime state alongside its configuration.
 # Only these reviewed configuration files belong in the repository.
-/modules/dots/codex/*
-!/modules/dots/codex/default.nix
-!/modules/dots/codex/config.pinned.toml
-!/modules/dots/codex/hooks.json
-!/modules/dots/codex/keybindings.json
-!/modules/dots/codex/herdr-agent-state.sh
+/modules/codex/*
+!/modules/codex/home.nix
+!/modules/codex/darwin.nix
+!/modules/codex/config.pinned.toml
+!/modules/codex/hooks.json
+!/modules/codex/keybindings.json
+!/modules/codex/herdr-agent-state.sh
 
 # nix build output
 result
@@ -13,7 +14,7 @@ result
 # machine capture output (local only; capture.sh is tracked)
 baseline/*/
 
-/modules/dots/claude/skills/synced
+/agents/**/node_modules/
 
 /*/env/*.env
 *.local.json

@@ -51,13 +51,10 @@
     "crit"
     "herdr"
     "hunk"
-    "skillshare"
   ];
 
   # CLI tools only published as Homebrew casks.
   homebrew.casks = [
     "1password-cli"
-    "claude-code@latest"
-    "codex"
   ];
 }

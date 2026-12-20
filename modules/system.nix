@@ -1,5 +1,6 @@
 # Machine-wide settings shared by every host: Nix, users, sudo, shell and
-# Homebrew itself. Apps are in packages.nix, macOS defaults (per user) in macos.nix.
+# Homebrew itself. Apps are in packages.nix, desktop.nix and modules/<tool>/,
+# macOS defaults (per user) in macos.nix.
 {
   inputs,
   config,
@@ -61,7 +62,6 @@ in
       sharedModules = [ ./macos.nix ];
       users.${user}.imports = [
         ./home.nix
-        ./dots/skillshare
       ];
     };
 
@@ -81,7 +81,7 @@ in
       };
     };
 
-    # nix-darwin runs `brew bundle` on every switch with the lists in packages.nix.
+    # nix-darwin runs `brew bundle` on every switch with the lists the modules set.
     homebrew = {
       enable = true;
       onActivation = {

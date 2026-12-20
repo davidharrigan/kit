@@ -12,14 +12,19 @@ and the few formulae missing from nixpkgs).
 flake.nix              list of hosts
 hosts/<name>.nix       hostname, feature toggles (kit.*), host-only apps
 dots/                  dotfiles, linked into $HOME
+agents/                AGENTS.md, skills and subagents for Claude Code and Codex
 modules/               shared by every host
   packages.nix         CLI tools: nixpkgs, brews, CLI casks
-  desktop.nix          GUI apps, fonts, Rex (kit.desktop.enable)
+  desktop.nix          GUI apps, fonts (kit.desktop.enable)
   macos.nix            macOS defaults, applied to every user
   system.nix           Nix, users, Touch ID, Homebrew setup
   home.nix             links everything in dots/ into $HOME
+  agents.nix           links agents/ into ~/.claude, ~/.agents and ~/.codex
   ssh.nix              optional features, off unless a host enables them
   always-on.nix
+  <tool>/              a tool that needs Nix logic, split by platform:
+    home.nix           its config (home-manager, imported by home.nix)
+    darwin.nix         its macOS install (nix-darwin, listed in flake.nix)
 scripts/
   agent-vm.sh          builds and starts the agents' VM on power
 docs/
@@ -28,7 +33,9 @@ docs/
 ```
 
 Host-specific things go in `hosts/<name>.nix`; everything else goes in the
-matching file in `modules/`. Dotfiles go in `dots/`. A new host: add
+matching file in `modules/`. Plain dotfiles go in `dots/`; a tool whose
+config needs Nix (pinned settings, generated files, activation steps) gets
+`modules/<tool>/`, which also installs it. A new host: add
 `hosts/<name>.nix` and its name in `flake.nix`.
 
 Every git-tracked file in `dots/` is symlinked into `$HOME`, pointing at this
