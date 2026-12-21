@@ -16,6 +16,13 @@
 
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 
+    # The Rex server in the Linux Tart guests (modules/tart/guest.nix). The
+    # Macs get Rex from its Homebrew cask.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Homebrew taps pinned by flake.lock (plain git repos, not flakes).
     homebrew-core = {
       url = "github:homebrew/homebrew-core";
