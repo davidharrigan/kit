@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Frees disk space by clearing caches that tools rebuild or download again:
-# uv, npm, Homebrew downloads, Lima images, and Nix packages nothing refers to.
+# uv, npm, Homebrew downloads, and Nix packages nothing refers to.
 # Run it with `just clean`; modules/darwin/cleanup.nix also runs it monthly.
 #
 # It keeps installed apps and packages, VMs, containers and Nix generations.
@@ -60,7 +60,6 @@ NEEDS=uv clean "uv cache" clean_uv
 # Keeps ~/.npm/_npx, which programs started with npx run from.
 clean "npm cache" npm cache clean --force
 NEEDS=brew clean "Homebrew downloads" clean_brew
-clean "Lima images" limactl prune
 clean "unused Nix packages" nix-collect-garbage
 
 end=$(free_kb)
