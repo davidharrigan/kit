@@ -29,6 +29,7 @@ modules/               shared by every host
   <tool>/              a tool that needs Nix logic, split by platform:
     darwin.nix         installs it and loads home.nix (nix-darwin, listed in flake.nix)
     home.nix           its config (home-manager)
+    linux.nix          its Linux setup, where that differs (home-manager)
 docs/
   nix.md               install Nix, bootstrap a Mac, rollback
   post-install.md      steps to do by hand after the first apply
