@@ -56,6 +56,7 @@
             ./modules/codex/darwin.nix
             ./modules/direnv/darwin.nix
             ./modules/ollama/darwin.nix
+            ./modules/omlx/darwin.nix
             ./modules/rex/darwin.nix
             ./modules/tart/darwin.nix
             ./hosts/${host}.nix
