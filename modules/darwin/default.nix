@@ -6,5 +6,6 @@
     ./desktop.nix
     ./ssh.nix
     ./always-on.nix
+    ./cleanup.nix
   ];
 }

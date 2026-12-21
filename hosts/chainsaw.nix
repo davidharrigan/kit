@@ -5,6 +5,7 @@
 
   kit.ssh.enable = false;
   kit.alwaysOn.enable = false;
+  kit.cleanup.enable = true;
   kit.desktop.enable = true;
   kit.rex.enable = true;
 

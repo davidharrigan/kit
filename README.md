@@ -21,6 +21,7 @@ modules/               shared by every host
     desktop.nix        fonts, window borders (kit.desktop.enable)
     ssh.nix            optional features, off unless a host enables them
     always-on.nix
+    cleanup.nix
   packages.nix         CLI tools from nixpkgs
   home.nix             links everything in dots/ into $HOME
   agents.nix           links agents/ into ~/.claude, ~/.agents and ~/.codex
