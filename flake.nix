@@ -52,7 +52,6 @@
           modules = [
             ./modules/darwin
             ./modules/packages.nix
-            ./modules/tailscale.nix
             ./modules/claude/darwin.nix
             ./modules/codex/darwin.nix
             ./modules/direnv/darwin.nix
