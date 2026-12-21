@@ -28,6 +28,7 @@ inputs.home-manager.lib.homeManagerConfiguration {
     ../codex/home.nix
     ../direnv/home.nix
     ../rex/linux.nix
+    ../t3code/linux.nix
     ../../hosts/${name}.nix
     {
       home.username = "admin";
