@@ -1,4 +1,4 @@
-# Dotfiles (a home-manager module, used by system.nix): links everything in
+# Dotfiles (a home-manager module, used by darwin/system.nix): links everything in
 # dots/ into $HOME. Top-level names gain a leading dot: dots/zshrc is ~/.zshrc.
 { config, lib, ... }:
 let

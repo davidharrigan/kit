@@ -1,5 +1,5 @@
-# Tools on every host: CLI tools from nixpkgs and Homebrew. GUI apps and fonts
-# are in desktop.nix; host-only apps go in hosts/<name>.nix.
+# CLI tools from nixpkgs, on every host. Those from Homebrew are in
+# darwin/homebrew.nix; host-only ones go in hosts/<name>.nix.
 { pkgs, ... }:
 {
   # CLI tools, for every user.
@@ -43,16 +43,5 @@
     typst
     yq-go
     zig
-  ];
-
-  # Formulae not packaged in nixpkgs.
-  homebrew.brews = [
-    "crit"
-    "hunk"
-  ];
-
-  # CLI tools only published as Homebrew casks.
-  homebrew.casks = [
-    "1password-cli"
   ];
 }

@@ -84,5 +84,5 @@ If `darwin-rebuild` itself is broken, activate an older generation directly:
 
 Full removal: `sudo nix run github:nix-darwin/nix-darwin/nix-darwin-26.05#darwin-uninstaller` (restores the
 `*.before-nix-darwin` files). To stop managing Homebrew, remove nix-homebrew
-from `modules/system.nix`; the Homebrew installation then needs a
+from `modules/darwin/homebrew.nix`; the Homebrew installation then needs a
 reinstall.

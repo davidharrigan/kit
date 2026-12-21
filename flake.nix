@@ -44,11 +44,8 @@
         nix-darwin.lib.darwinSystem {
           specialArgs = { inherit inputs; };
           modules = [
-            ./modules/system.nix
+            ./modules/darwin
             ./modules/packages.nix
-            ./modules/desktop.nix
-            ./modules/ssh.nix
-            ./modules/always-on.nix
             ./modules/claude/darwin.nix
             ./modules/codex/darwin.nix
             ./modules/direnv/darwin.nix
