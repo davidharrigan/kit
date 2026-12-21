@@ -1,7 +1,8 @@
 # The home-manager config for kit's Linux Tart guests, used by flake.nix as
 # homeConfigurations.tart-guest: the agents' tools and kit's dotfiles, agent
-# config, and Claude Code, Codex and direnv settings. guest-setup.sh applies it
-# in a guest. The account is admin, from the Cirrus Labs Ubuntu image.
+# config, Claude Code, Codex and direnv settings, and a Rex server.
+# guest-setup.sh applies it in a guest. The account is admin, from the Cirrus
+# Labs Ubuntu image.
 { inputs }:
 let
   pkgs = import inputs.nixpkgs {
@@ -24,7 +25,8 @@ inputs.home-manager.lib.homeManagerConfiguration {
     ../claude/home.nix
     ../codex/home.nix
     ../direnv/home.nix
-    {
+    inputs.rex.homeManagerModules.default
+    ({ config, ... }: {
       home.username = "admin";
       home.homeDirectory = "/home/admin";
       programs.home-manager.enable = true;
@@ -43,6 +45,15 @@ inputs.home-manager.lib.homeManagerConfiguration {
         nodejs
         ripgrep
       ];
-    }
+
+      # A systemd user service; guest-setup.sh turns on lingering, which starts
+      # it at boot. A switch leaves a running server on its old version, because
+      # a restart ends every session: `systemctl --user restart rex`.
+      services.rex.enable = true;
+      # dots/ssh/config already sets TERM for every host.
+      programs.rex.sshGuard = false;
+      # Where Rex clients that connect over SSH look for rex when it isn't on PATH.
+      home.file.".local/bin/rex".source = "${config.services.rex.package}/bin/rex";
+    })
   ];
 }

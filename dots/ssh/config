@@ -6,3 +6,9 @@ Host *
 Host agent agent.lan
   HostName agent.lan
   User admin
+
+# The Linux VM on chainsaw (kit.tart.vms.guest in hosts/chainsaw.nix). It is on
+# Tart's NAT network, where its address can change, so ssh asks Tart for it.
+Host guest
+  User admin
+  ProxyCommand nc "$(/opt/homebrew/bin/tart ip %h)" %p
