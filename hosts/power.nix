@@ -17,6 +17,7 @@
   # power's USER address, so the agents' VM can reach Ollama; the router allows
   # only this port from the agents' network.
   kit.ollama.host = "192.168.20.10:11434";
+  kit.omlx.enable = true;
   kit.tart.enable = true;
   # The agents' VM, Cirrus Labs' Ubuntu 24.04 image (ubuntu:24.04 on
   # 2026-12-20). The router gives this MAC address its reserved address on
