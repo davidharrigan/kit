@@ -10,6 +10,7 @@
   kit.alwaysOn.enable = true;
   kit.autoUpdate.enable = true;
 
+  kit.desktop.enable = true;
   kit.rex.enable = true;
   kit.rex.startAtBoot = true;
   kit.ollama.enable = true;

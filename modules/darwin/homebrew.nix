@@ -1,6 +1,5 @@
-# Homebrew itself, and the apps and CLI tools on every Mac that come from it. A
-# tool's own module in modules/<tool>/ adds its casks; host-only apps go in
-# hosts/<name>.nix.
+# Homebrew itself, and the CLI tools on every Mac that come from it. GUI apps
+# are in desktop.nix; a tool's own module in modules/<tool>/ adds its casks.
 {
   inputs,
   config,
@@ -43,25 +42,9 @@
       "hunk"
     ];
 
+    # CLI tools only published as Homebrew casks.
     casks = [
-      # CLI tools only published as Homebrew casks.
       "1password-cli"
-
-      # GUI apps.
-      "1password"
-      "nikitabobko/tap/aerospace"
-      "antigravity"
-      "chatgpt"
-      "docker-desktop"
-      "firefox"
-      "ghostty"
-      "google-chrome"
-      "obsidian"
-      "tailscale-app"
-      "visual-studio-code"
-
-      # Not in nixpkgs; other fonts are in desktop.nix.
-      "font-ioskeley-mono"
     ];
   };
 }

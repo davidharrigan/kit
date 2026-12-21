@@ -5,6 +5,7 @@
 
   kit.ssh.enable = false;
   kit.alwaysOn.enable = false;
+  kit.desktop.enable = true;
   kit.rex.enable = true;
 
   homebrew.casks = [
