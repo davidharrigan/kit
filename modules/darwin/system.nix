@@ -1,6 +1,5 @@
-# Machine-wide settings shared by every host: Nix, users, sudo, shell and
-# Homebrew itself. Apps are in packages.nix, desktop.nix and modules/<tool>/,
-# macOS defaults (per user) in macos.nix.
+# Machine-wide settings shared by every Mac: Nix, users, sudo, shell and
+# home-manager. macOS defaults (per user) are in defaults.nix.
 {
   inputs,
   config,
@@ -11,10 +10,7 @@ let
   user = config.kit.user;
 in
 {
-  imports = [
-    inputs.home-manager.darwinModules.home-manager
-    inputs.nix-homebrew.darwinModules.nix-homebrew
-  ];
+  imports = [ inputs.home-manager.darwinModules.home-manager ];
 
   options.kit.user = lib.mkOption {
     type = lib.types.str;
@@ -62,38 +58,10 @@ in
         # Existing regular files in the way are renamed to <file>.before-hm.
         backupFileExtension = "before-hm";
         # Every home-manager user gets the same macOS defaults.
-        sharedModules = [ ./macos.nix ];
+        sharedModules = [ ./defaults.nix ];
         users.${user}.imports = [
-          ./home.nix
+          ../home.nix
         ];
-      };
-
-      # Installs Homebrew itself and pins its taps to the flake inputs.
-      nix-homebrew = {
-        enable = true;
-        user = config.system.primaryUser;
-        # Take over the existing /opt/homebrew install, keeping installed kegs and casks.
-        autoMigrate = true;
-        # Taps are read-only; `brew tap` can't add more.
-        mutableTaps = false;
-        taps = {
-          "homebrew/homebrew-core" = inputs.homebrew-core;
-          "homebrew/homebrew-cask" = inputs.homebrew-cask;
-          "nikitabobko/homebrew-tap" = inputs.homebrew-nikitabobko;
-        };
-      };
-
-      # nix-darwin runs `brew bundle` on every switch with the lists the modules set.
-      homebrew = {
-        enable = true;
-        onActivation = {
-          # "none" leaves unlisted formulae/casks installed. A host whose lists are
-          # complete sets "uninstall".
-          cleanup = lib.mkDefault "none";
-          autoUpdate = false;
-          upgrade = lib.mkDefault false;
-        };
-        taps = builtins.attrNames config.nix-homebrew.taps;
       };
 
       # Read the nix-darwin changelog before changing this.

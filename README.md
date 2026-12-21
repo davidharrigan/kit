@@ -14,14 +14,16 @@ hosts/<name>.nix       hostname, feature toggles (kit.*), host-only apps
 dots/                  dotfiles, linked into $HOME
 agents/                AGENTS.md, skills and subagents for Claude Code and Codex
 modules/               shared by every host
-  packages.nix         CLI tools: nixpkgs, brews, CLI casks
-  desktop.nix          GUI apps, fonts (kit.desktop.enable)
-  macos.nix            macOS defaults, applied to every user
-  system.nix           Nix, users, Touch ID, Homebrew setup
+  darwin/              machine-wide macOS setup (nix-darwin)
+    system.nix         Nix, users, Touch ID, home-manager
+    defaults.nix       macOS defaults, applied to every user
+    homebrew.nix       Homebrew setup, its CLI tools and GUI apps
+    desktop.nix        fonts, window borders (kit.desktop.enable)
+    ssh.nix            optional features, off unless a host enables them
+    always-on.nix
+  packages.nix         CLI tools from nixpkgs
   home.nix             links everything in dots/ into $HOME
   agents.nix           links agents/ into ~/.claude, ~/.agents and ~/.codex
-  ssh.nix              optional features, off unless a host enables them
-  always-on.nix
   <tool>/              a tool that needs Nix logic, split by platform:
     darwin.nix         installs it and loads home.nix (nix-darwin, listed in flake.nix)
     home.nix           its config (home-manager)

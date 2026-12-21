@@ -1,4 +1,5 @@
-# GUI apps and fonts, for hosts with a desktop (kit.desktop.enable).
+# Fonts and window borders, for hosts with a desktop (kit.desktop.enable). The
+# GUI apps that flag installs are in homebrew.nix.
 {
   config,
   lib,
@@ -45,23 +46,6 @@ in
       open-sans
       source-sans
       ioskeleyMonoTerm
-    ];
-
-    # GUI apps.
-    homebrew.casks = [
-      "1password"
-      "nikitabobko/tap/aerospace"
-      "antigravity"
-      "chatgpt"
-      "docker-desktop"
-      "firefox"
-      "ghostty"
-      "google-chrome"
-      "obsidian"
-      "tailscale-app"
-      "visual-studio-code"
-      # Not in nixpkgs; other fonts are in fonts.packages above.
-      "font-ioskeley-mono"
     ];
   };
 }
