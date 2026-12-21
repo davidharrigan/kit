@@ -17,8 +17,8 @@ modules/               shared by every host
   darwin/              machine-wide macOS setup (nix-darwin)
     system.nix         Nix, users, Touch ID, home-manager
     defaults.nix       macOS defaults, applied to every user
-    homebrew.nix       Homebrew setup, CLI tools missing from nixpkgs
-    desktop.nix        GUI apps, fonts (kit.desktop.enable)
+    homebrew.nix       Homebrew setup, its CLI tools and GUI apps
+    desktop.nix        fonts, window borders (kit.desktop.enable)
     ssh.nix            optional features, off unless a host enables them
     always-on.nix
   packages.nix         CLI tools from nixpkgs
