@@ -6,16 +6,14 @@ let
   home = config.home.homeDirectory;
 
   dockApps = [
-    "/Applications/Ghostty.app"
+    "/Applications/Rex.app"
     "/Applications/Firefox.app"
     "/Applications/Obsidian.app"
     "/Applications/Claude.app"
     "/Applications/ChatGPT.app"
     "/Applications/Antigravity.app"
-    "/System/Applications/Mail.app"
     "/System/Applications/Music.app"
-    "/System/Applications/Home.app"
-    "/System/Applications/System Settings.app"
+    "/System/Applications/Mail.app"
   ];
 
   # Content types Finder opens in VS Code.
@@ -36,6 +34,10 @@ let
       _CFURLString = path;
       _CFURLStringType = 0;
     };
+  };
+  smallSpacerTile = {
+    tile-data = { };
+    tile-type = "small-spacer-tile";
   };
   # arrangement 1 = name, 2 = date added; showas 0 = automatic, 1 = fan; displayas 0 = stack.
   folderTile =
@@ -113,9 +115,9 @@ in
       autohide = true;
       orientation = "left";
       mineffect = "scale";
-      tilesize = 50;
+      tilesize = 40;
       show-recents = false;
-      persistent-apps = map appTile dockApps;
+      persistent-apps = map appTile dockApps ++ [ smallSpacerTile ];
       persistent-others = [
         (folderTile { path = "/Applications"; })
         (folderTile {
