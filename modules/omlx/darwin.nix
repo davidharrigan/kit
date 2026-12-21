@@ -1,8 +1,9 @@
 # oMLX (a nix-darwin module, used by flake.nix): with kit.omlx.enable, installs
 # the omlx CLI and runs `omlx serve` as the primary user from boot, before
-# anyone logs in. It listens on 127.0.0.1:8000, with the web UI at /admin.
-# Models, settings, the SSD cache and the full log (logs/server.log) live in
-# that user's ~/.omlx.
+# anyone logs in. It listens on port 8000 on every address, with the web UI at
+# /admin. Clients and the web UI need the API key in ~/.omlx/api-key, which the
+# first start generates. Models, settings, the SSD cache and the full log
+# (logs/server.log) also live in that user's ~/.omlx.
 #
 # `omlx start`, `stop` and `restart` control only the menu bar app. For this
 # server use launchctl:
@@ -55,12 +56,22 @@ in
     environment.systemPackages = [ omlx ];
 
     launchd.daemons.omlx = {
-      # nix-darwin waits for /nix/store to mount before it runs a command.
-      command = "${lib.getExe omlx} serve";
+      # nix-darwin waits for /nix/store to mount before it runs the script.
+      script = ''
+        key="$HOME/.omlx/api-key"
+        if [ ! -s "$key" ]; then
+          (umask 077 && /bin/mkdir -p "$HOME/.omlx" && /usr/bin/openssl rand -hex 32 >"$key") || exit 1
+        fi
+        OMLX_API_KEY="$(<"$key")"
+        export OMLX_API_KEY
+        exec ${lib.getExe omlx} serve
+      '';
       serviceConfig = {
         UserName = user;
         EnvironmentVariables = {
           HOME = home;
+          # oMLX refuses to listen beyond loopback without an API key.
+          OMLX_HOST = "0.0.0.0";
           # Lets the web UI restart the server: it exits and launchd starts it.
           OMLX_SUPERVISED = "launchd";
         };
