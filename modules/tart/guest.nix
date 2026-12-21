@@ -1,8 +1,10 @@
-# The home-manager config for kit's Linux Tart guests, used by flake.nix as
-# homeConfigurations.tart-guest: the agents' tools and kit's dotfiles, agent
-# config, and Claude Code, Codex and direnv settings. guest-setup.sh applies it
-# in a guest. The account is admin, from the Cirrus Labs Ubuntu image.
+# The home-manager config every Linux Tart guest shares: the agents' tools and
+# kit's dotfiles, agent config, and Claude Code, Codex and direnv settings.
+# flake.nix calls it once per VM, by the VM's name, and hosts/<name>.nix adds
+# that VM's own settings. guest-setup.sh applies the result in the guest. The
+# account is admin, from the Cirrus Labs Ubuntu image.
 { inputs }:
+name:
 let
   pkgs = import inputs.nixpkgs {
     system = "aarch64-linux";
@@ -16,14 +18,17 @@ let
 in
 inputs.home-manager.lib.homeManagerConfiguration {
   inherit pkgs;
-  # The guest is the agents' sandbox, so Claude Code runs in
+  # The guests are the agents' sandboxes, so Claude Code runs in
   # bypass-permissions mode, as on power.
   extraSpecialArgs.osConfig.kit.claude.bypassPermissions = true;
+  extraSpecialArgs.inputs = inputs;
   modules = [
     ../home.nix
     ../claude/home.nix
     ../codex/home.nix
     ../direnv/home.nix
+    ../rex/linux.nix
+    ../../hosts/${name}.nix
     {
       home.username = "admin";
       home.homeDirectory = "/home/admin";

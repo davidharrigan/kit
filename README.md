@@ -10,7 +10,8 @@ and the few formulae missing from nixpkgs).
 
 ```
 flake.nix              list of hosts
-hosts/<name>.nix       hostname, feature toggles (kit.*), host-only apps
+hosts/<name>.nix       a Mac's hostname, feature toggles (kit.*) and own apps,
+                       or a Linux VM's own settings (modules/tart/guest.nix)
 dots/                  dotfiles, linked into $HOME
 agents/                AGENTS.md, skills and subagents for Claude Code and Codex
 modules/               shared by every host
@@ -21,12 +22,14 @@ modules/               shared by every host
     desktop.nix        fonts, window borders (kit.desktop.enable)
     ssh.nix            optional features, off unless a host enables them
     always-on.nix
+    cleanup.nix
   packages.nix         CLI tools from nixpkgs
   home.nix             links everything in dots/ into $HOME
   agents.nix           links agents/ into ~/.claude, ~/.agents and ~/.codex
   <tool>/              a tool that needs Nix logic, split by platform:
     darwin.nix         installs it and loads home.nix (nix-darwin, listed in flake.nix)
     home.nix           its config (home-manager)
+    linux.nix          its Linux setup, where that differs (home-manager)
 docs/
   nix.md               install Nix, bootstrap a Mac, rollback
   post-install.md      steps to do by hand after the first apply

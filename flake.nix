@@ -16,6 +16,12 @@
 
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 
+    # Rex on Linux (modules/rex/linux.nix). The Macs get it from its Homebrew cask.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Homebrew taps pinned by flake.lock (plain git repos, not flakes).
     homebrew-core = {
       url = "github:homebrew/homebrew-core";
@@ -62,7 +68,11 @@
         "power"
       ] mkHost;
 
-      # The Linux Tart guests' home (modules/tart/guest-setup.sh applies it).
-      homeConfigurations.tart-guest = import ./modules/tart/guest.nix { inherit inputs; };
+      # The Linux Tart VMs' homes, by VM name (modules/tart/guest-setup.sh
+      # applies them).
+      homeConfigurations = nixpkgs.lib.genAttrs [
+        "agent"
+        "guest"
+      ] (import ./modules/tart/guest.nix { inherit inputs; });
     };
 }

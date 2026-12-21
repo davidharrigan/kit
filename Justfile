@@ -41,6 +41,10 @@ bootstrap *args: && (credentials args)
 credentials *args:
     ./scripts/credentials.sh {{args}}
 
+# Free disk space: clear the uv, npm and Homebrew caches and unused Nix packages.
+clean:
+    ./scripts/clean.sh
+
 rollback:
     sudo darwin-rebuild --rollback
 
