@@ -59,10 +59,14 @@
       "ghostty"
       "google-chrome"
       "obsidian"
-      "tailscale-app"
       "visual-studio-code"
       # Not in nixpkgs; other fonts are in desktop.nix.
       "font-ioskeley-mono"
-    ];
+    ]
+    # The app and the tailscaled daemon are separate Tailscale clients; a host
+    # runs one of them.
+    ++ lib.optional (
+      config.kit.desktop.enable && !config.services.tailscale.enable
+    ) "tailscale-app";
   };
 }
