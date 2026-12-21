@@ -2,10 +2,11 @@
 # Tart from the openai/tools tap, and runs each VM in kit.tart.vms as the
 # primary user. Tart's license, FSL-1.1-ALv2, allows internal use.
 #
-# Each VM gets a `tart-<name>` command, which creates the VM from its image
-# when missing, applies its settings and runs it in the foreground (start.sh),
-# and, with autostart, a launchd user agent that runs that command and
-# restarts it when it stops. Tart starts VMs only while the login keychain is
+# Each VM gets a launchd user agent and a `tart-<name>` command (vm.sh):
+# `tart-<name> start` starts the agent, which creates the VM from its image
+# when missing, applies its settings and runs it; `tart-<name> stop` shuts the
+# guest down cleanly. With autostart the agent also starts at login and
+# restarts the VM when it stops. Tart starts VMs only while the login keychain is
 # unlocked. The agent loads at a GUI login; without one, the primary user's
 # first interactive SSH login asks for the password, unlocks the keychain and
 # loads it.
@@ -60,7 +61,7 @@ let
       autostart = lib.mkOption {
         type = lib.types.bool;
         default = true;
-        description = "Run the VM from a launchd user agent that restarts it when it stops.";
+        description = "Start the VM at login and restart it when it stops. Without it, `tart-<name> start` starts it.";
       };
       extraRunFlags = lib.mkOption {
         type = lib.types.listOf lib.types.str;
@@ -70,7 +71,7 @@ let
     };
   };
 
-  # The settings go in as shell variables ahead of start.sh.
+  # The settings go in as shell variables ahead of vm.sh.
   command =
     name: vm:
     pkgs.writeShellApplication {
@@ -86,7 +87,7 @@ let
         network=${lib.escapeShellArg vm.network}
         extra_run_flags=(${lib.escapeShellArgs vm.extraRunFlags})
 
-        ${builtins.readFile ./start.sh}
+        ${builtins.readFile ./vm.sh}
       '';
     };
 
@@ -154,15 +155,21 @@ in
       in
       lib.nameValuePair "tart-${name}" {
         serviceConfig = {
-          ProgramArguments = [ (lib.getExe commands.${name}) ];
+          ProgramArguments = [
+            (lib.getExe commands.${name})
+            "run"
+          ];
           # An agent loads only in GUI (Aqua) sessions unless it says otherwise;
           # Background lets an SSH session bootstrap it.
           LimitLoadToSessionType = [
             "Aqua"
             "Background"
           ];
-          RunAtLoad = true;
-          KeepAlive = true;
+          RunAtLoad = vm.autostart;
+          KeepAlive = vm.autostart;
+          # Time for the guest to shut down when the agent stops, before
+          # launchd kills it.
+          ExitTimeOut = 60;
           # Waits between restarts, so a VM that can't start (a locked
           # keychain, a bad image) doesn't spin.
           ThrottleInterval = 30;
@@ -170,6 +177,6 @@ in
           StandardErrorPath = log;
         };
       }
-    ) autostartVms;
+    ) cfg.vms;
   };
 }

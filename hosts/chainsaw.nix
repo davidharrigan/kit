@@ -15,7 +15,7 @@
     image = "ghcr.io/cirruslabs/ubuntu@sha256:75001c2e0ea63072289de58673c439d8d177f0b5404b1002f213b5286c703679";
     cpu = 4;
     memory = 4096;
-    # Started by hand: `tart-guest`, and `tart stop guest` to stop it.
+    # Started by hand: `tart-guest start`, and `tart-guest stop`.
     autostart = false;
   };
 
