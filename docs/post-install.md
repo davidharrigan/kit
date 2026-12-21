@@ -52,3 +52,25 @@ affects the pre-unlock prompt.
 - Planned restarts: `sudo fdesetup authrestart` skips the unlock screen once.
 - Tradeoff: after a power loss the server stays locked until unlocked by hand.
 
+## The agents' VM
+
+`tart-guest-setup agent` on power sets it up, and applies later changes from
+kit's main branch.
+
+### T3 Code
+
+The server (`modules/t3code/linux.nix`) runs the VM's Claude Code and Codex.
+
+1. Sign both in: `ssh agent`, then `claude auth login` and
+   `codex login --device-auth`.
+2. In T3 Code on the laptop, open Settings → Environments → Add environment →
+   SSH and enter `agent`. The app finds the running server and pairs with it.
+
+The first `tart-guest-setup agent` installs T3 Code's own service, which then
+updates itself: when the app needs a newer server it offers **Update server**,
+or run `~/.local/bin/t3 update` in the VM. Update the server before adding the
+environment from a newer app, because pairing runs the app's version of `t3` on
+the server's database.
+
+For the server's state and log, run `~/.local/bin/t3 service status`
+in the VM; the log is `~/.t3/boot-service.log`.
