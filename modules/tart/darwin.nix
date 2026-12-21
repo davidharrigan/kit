@@ -11,7 +11,7 @@
 # loads it.
 #
 # `tart-guest-setup <vm>` sets up a running Linux guest: Nix, kit and the
-# home-manager config in guest.nix (homeConfigurations.tart-guest).
+# home-manager config in guest.nix and hosts/<vm>.nix (homeConfigurations.<vm>).
 {
   config,
   lib,

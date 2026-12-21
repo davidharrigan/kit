@@ -10,7 +10,8 @@ and the few formulae missing from nixpkgs).
 
 ```
 flake.nix              list of hosts
-hosts/<name>.nix       hostname, feature toggles (kit.*), host-only apps
+hosts/<name>.nix       a Mac's hostname, feature toggles (kit.*) and own apps,
+                       or a Linux VM's own settings (modules/tart/guest.nix)
 dots/                  dotfiles, linked into $HOME
 agents/                AGENTS.md, skills and subagents for Claude Code and Codex
 modules/               shared by every host

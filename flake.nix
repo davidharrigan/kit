@@ -69,7 +69,11 @@
         "power"
       ] mkHost;
 
-      # The Linux Tart guests' home (modules/tart/guest-setup.sh applies it).
-      homeConfigurations.tart-guest = import ./modules/tart/guest.nix { inherit inputs; };
+      # The Linux Tart VMs' homes, by VM name (modules/tart/guest-setup.sh
+      # applies them).
+      homeConfigurations = nixpkgs.lib.genAttrs [
+        "agent"
+        "guest"
+      ] (import ./modules/tart/guest.nix { inherit inputs; });
     };
 }
