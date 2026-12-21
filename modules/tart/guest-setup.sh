@@ -50,8 +50,8 @@ else
   git -C src/kit merge -q --ff-only "origin/$ref"
 fi
 
-# Runs admin's systemd user services, such as guest's Rex server, from boot. Before
-# the switch, which starts them only if the user's systemd is up.
+# Runs admin's systemd user services from boot. Before the switch, which starts
+# them only if the user's systemd is up.
 sudo loginctl enable-linger "$(id -un)"
 nix run github:nix-community/home-manager/release-26.05 -- \
   switch -b before-hm --flake "$HOME/src/kit#$name"

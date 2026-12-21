@@ -21,14 +21,15 @@ inputs.home-manager.lib.homeManagerConfiguration {
   # The guests are the agents' sandboxes, so Claude Code runs in
   # bypass-permissions mode, as on power.
   extraSpecialArgs.osConfig.kit.claude.bypassPermissions = true;
+  extraSpecialArgs.inputs = inputs;
   modules = [
     ../home.nix
     ../claude/home.nix
     ../codex/home.nix
     ../direnv/home.nix
-    inputs.rex.homeManagerModules.default
+    ../rex/linux.nix
     ../../hosts/${name}.nix
-    ({ config, lib, ... }: {
+    {
       home.username = "admin";
       home.homeDirectory = "/home/admin";
       programs.home-manager.enable = true;
@@ -47,14 +48,6 @@ inputs.home-manager.lib.homeManagerConfiguration {
         nodejs
         ripgrep
       ];
-
-      # For a VM that turns on services.rex: dots/ssh/config already sets TERM
-      # for every host, and Rex clients that connect over SSH look for rex in
-      # ~/.local/bin when it isn't on PATH.
-      programs.rex.sshGuard = false;
-      home.file.".local/bin/rex" = lib.mkIf config.services.rex.enable {
-        source = "${config.services.rex.package}/bin/rex";
-      };
-    })
+    }
   ];
 }
