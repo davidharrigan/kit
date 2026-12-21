@@ -1,7 +1,8 @@
 # Sets up a running Linux Tart guest from the host, over Tart's guest agent:
 # names the guest after the VM, installs Nix, clones kit and applies
-# homeConfigurations.tart-guest (guest.nix), then limits SSH to keys. The keys are the host user's own and
-# the ones kit lets into the host. Safe to re-run: each step skips what's done.
+# homeConfigurations.<vm> (guest.nix with hosts/<vm>.nix), then limits SSH to
+# keys. The keys are the host user's own and the ones kit lets into the host.
+# Safe to re-run: each step skips what's done.
 #
 #   tart-guest-setup <vm> [kit-ref]   kit-ref defaults to main
 
@@ -49,11 +50,11 @@ else
   git -C src/kit merge -q --ff-only "origin/$ref"
 fi
 
-# Runs admin's systemd user services, such as the Rex server, from boot. Before
+# Runs admin's systemd user services, such as guest's Rex server, from boot. Before
 # the switch, which starts them only if the user's systemd is up.
 sudo loginctl enable-linger "$(id -un)"
 nix run github:nix-community/home-manager/release-26.05 -- \
-  switch -b before-hm --flake "$HOME/src/kit#tart-guest"
+  switch -b before-hm --flake "$HOME/src/kit#$name"
 
 # SSH by key only: the image ships admin with the password admin.
 install -d -m 700 .ssh

@@ -1,9 +1,10 @@
-# The home-manager config for kit's Linux Tart guests, used by flake.nix as
-# homeConfigurations.tart-guest: the agents' tools and kit's dotfiles, agent
-# config, Claude Code, Codex and direnv settings, and a Rex server.
-# guest-setup.sh applies it in a guest. The account is admin, from the Cirrus
-# Labs Ubuntu image.
+# The home-manager config every Linux Tart guest shares: the agents' tools and
+# kit's dotfiles, agent config, and Claude Code, Codex and direnv settings.
+# flake.nix calls it once per VM, by the VM's name, and hosts/<name>.nix adds
+# that VM's own settings. guest-setup.sh applies the result in the guest. The
+# account is admin, from the Cirrus Labs Ubuntu image.
 { inputs }:
+name:
 let
   pkgs = import inputs.nixpkgs {
     system = "aarch64-linux";
@@ -17,7 +18,7 @@ let
 in
 inputs.home-manager.lib.homeManagerConfiguration {
   inherit pkgs;
-  # The guest is the agents' sandbox, so Claude Code runs in
+  # The guests are the agents' sandboxes, so Claude Code runs in
   # bypass-permissions mode, as on power.
   extraSpecialArgs.osConfig.kit.claude.bypassPermissions = true;
   modules = [
@@ -26,7 +27,8 @@ inputs.home-manager.lib.homeManagerConfiguration {
     ../codex/home.nix
     ../direnv/home.nix
     inputs.rex.homeManagerModules.default
-    ({ config, ... }: {
+    ../../hosts/${name}.nix
+    ({ config, lib, ... }: {
       home.username = "admin";
       home.homeDirectory = "/home/admin";
       programs.home-manager.enable = true;
@@ -46,14 +48,13 @@ inputs.home-manager.lib.homeManagerConfiguration {
         ripgrep
       ];
 
-      # A systemd user service; guest-setup.sh turns on lingering, which starts
-      # it at boot. A switch leaves a running server on its old version, because
-      # a restart ends every session: `systemctl --user restart rex`.
-      services.rex.enable = true;
-      # dots/ssh/config already sets TERM for every host.
+      # For a VM that turns on services.rex: dots/ssh/config already sets TERM
+      # for every host, and Rex clients that connect over SSH look for rex in
+      # ~/.local/bin when it isn't on PATH.
       programs.rex.sshGuard = false;
-      # Where Rex clients that connect over SSH look for rex when it isn't on PATH.
-      home.file.".local/bin/rex".source = "${config.services.rex.package}/bin/rex";
+      home.file.".local/bin/rex" = lib.mkIf config.services.rex.enable {
+        source = "${config.services.rex.package}/bin/rex";
+      };
     })
   ];
 }
