@@ -1,10 +1,5 @@
-# GUI apps and fonts, for hosts with a desktop (kit.desktop.enable).
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+# Fonts and window borders. GUI apps are in homebrew.nix.
+{ pkgs, ... }:
 let
   # Ioskeley Mono Term isn't in nixpkgs or Homebrew; this installs the
   # unhinted Normal and SemiCondensed widths from the upstream release.
@@ -22,46 +17,25 @@ let
   };
 in
 {
-  options.kit.desktop.enable = lib.mkEnableOption "GUI apps and fonts";
+  # Started by AeroSpace's after-startup-command.
+  environment.systemPackages = [ pkgs.jankyborders ];
 
-  config = lib.mkIf config.kit.desktop.enable {
-    # Started by AeroSpace's after-startup-command.
-    environment.systemPackages = [ pkgs.jankyborders ];
-
-    # Installed into /Library/Fonts/Nix Fonts.
-    fonts.packages = with pkgs; [
-      nerd-fonts.agave
-      nerd-fonts.anonymice
-      nerd-fonts.arimo
-      nerd-fonts.cousine
-      nerd-fonts.envy-code-r
-      nerd-fonts.fira-mono
-      nerd-fonts.im-writing
-      nerd-fonts.inconsolata
-      nerd-fonts.sauce-code-pro
-      ibm-plex
-      monaspace
-      roboto
-      open-sans
-      source-sans
-      ioskeleyMonoTerm
-    ];
-
-    # GUI apps.
-    homebrew.casks = [
-      "1password"
-      "nikitabobko/tap/aerospace"
-      "antigravity"
-      "chatgpt"
-      "docker-desktop"
-      "firefox"
-      "ghostty"
-      "google-chrome"
-      "obsidian"
-      "tailscale-app"
-      "visual-studio-code"
-      # Not in nixpkgs; other fonts are in fonts.packages above.
-      "font-ioskeley-mono"
-    ];
-  };
+  # Installed into /Library/Fonts/Nix Fonts.
+  fonts.packages = with pkgs; [
+    nerd-fonts.agave
+    nerd-fonts.anonymice
+    nerd-fonts.arimo
+    nerd-fonts.cousine
+    nerd-fonts.envy-code-r
+    nerd-fonts.fira-mono
+    nerd-fonts.im-writing
+    nerd-fonts.inconsolata
+    nerd-fonts.sauce-code-pro
+    ibm-plex
+    monaspace
+    roboto
+    open-sans
+    source-sans
+    ioskeleyMonoTerm
+  ];
 }
