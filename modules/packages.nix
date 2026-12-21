@@ -25,7 +25,6 @@
     k9s
     kubectx
     lazygit
-    lima
     neovim
     pipx
     pnpm
