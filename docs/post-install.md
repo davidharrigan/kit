@@ -78,13 +78,15 @@ in the VM; the log is `~/.t3/boot-service.log`.
 ### Hermes Agent
 
 kit installs `hermes` and runs its gateway as the `kit-hermes` systemd user
-service (`modules/hermes/linux.nix`). Hermes keeps its settings in `~/.hermes`,
-outside kit.
+service (`modules/hermes/linux.nix`), with its web UI on
+`127.0.0.1:9120`. Hermes keeps its settings in `~/.hermes`, outside kit.
 
 1. `ssh agent`, then `hermes setup`.
 2. Restart the gateway to load the settings: `hermes gateway restart`.
 
-Change settings later with `hermes setup` or the dashboard. For the gateway's
+To open the web UI from the laptop, run `ssh -L 9120:127.0.0.1:9120 agent`, then
+`hermes webapp --no-open` in the VM for a sign-in link. Change settings later
+with `hermes setup` or the web UI. For the gateway's
 state and log: `systemctl --user status kit-hermes` and
 `journalctl --user -u kit-hermes`. To upgrade, move the `hermes-agent` tag in
 `flake.nix` and run `nix flake update hermes-agent`.
