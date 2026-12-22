@@ -1,8 +1,9 @@
 # oMLX (a nix-darwin module, used by flake.nix): with kit.omlx.enable, installs
 # the omlx CLI and runs `omlx serve` as the primary user from boot, before
-# anyone logs in. It listens on port 8000 on every address, with the web UI at
-# /admin. Clients and the web UI need the API key in ~/.omlx/api-key, which the
-# first start generates. Models, settings, the SSD cache and the full log
+# anyone logs in. It also installs Splash, the engine oMLX runs GGUF models
+# on. The server listens on port 8000 on every address, with the web UI at
+# /admin. Clients and the web UI need the API key in ~/.omlx/api-key, which
+# the first start generates. Models, settings, the SSD cache and the full log
 # (logs/server.log) also live in that user's ~/.omlx.
 #
 # `omlx start`, `stop` and `restart` control only the menu bar app. For this
@@ -13,6 +14,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 let
@@ -54,6 +56,11 @@ in
 
   config = lib.mkIf config.kit.omlx.enable {
     environment.systemPackages = [ omlx ];
+
+    # oMLX finds Splash in /opt/homebrew/bin. The tap's version arrives with
+    # `just update`.
+    nix-homebrew.taps."incoai/homebrew-tap" = inputs.homebrew-incoai;
+    homebrew.brews = [ "incoai/tap/splash" ];
 
     launchd.daemons.omlx = {
       # nix-darwin waits for /nix/store to mount before it runs the script.
