@@ -20,7 +20,10 @@ in
   config = lib.mkIf config.kit.hermes.enable {
     home.packages = [ hermes ];
 
-    systemd.user.services.hermes-gateway = {
+    # Hermes treats units named hermes-gateway*, hermes-serve*,
+    # hermes-dashboard* and hermes.service as its own and rewrites them. Under
+    # another name it hands `hermes gateway restart` back to systemd.
+    systemd.user.services.kit-hermes = {
       Unit.Description = "Hermes Agent gateway";
       Service = {
         # --external-supervisor: an in-chat restart or update exits, and
