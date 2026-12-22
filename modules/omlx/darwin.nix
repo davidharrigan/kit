@@ -2,8 +2,10 @@
 # the omlx CLI and runs `omlx serve` as the primary user from boot, before
 # anyone logs in. It listens on port 8000 on every address, with the web UI at
 # /admin. Clients and the web UI need the API key in ~/.omlx/api-key, which the
-# first start generates. Models, settings, the SSD cache and the full log
-# (logs/server.log) also live in that user's ~/.omlx.
+# first start generates. The file's key replaces one set in the web UI at every
+# start, so change the key in the file and restart the server. Models,
+# settings, the SSD cache and the full log (logs/server.log) also live in that
+# user's ~/.omlx.
 #
 # `omlx start`, `stop` and `restart` control only the menu bar app. For this
 # server use launchctl:
