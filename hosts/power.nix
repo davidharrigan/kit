@@ -24,6 +24,7 @@
   kit.rex.enable = true;
   kit.rex.startAtBoot = true;
   kit.omlx.enable = true;
+  kit.omlx.metrics.enable = true;
   kit.tart.enable = true;
   # The agents' VM, Cirrus Labs' Ubuntu 24.04 image (ubuntu:24.04 on
   # 2026-12-20). The router gives this MAC address its reserved address on

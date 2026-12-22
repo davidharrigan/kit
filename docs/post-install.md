@@ -52,6 +52,25 @@ affects the pre-unlock prompt.
 - Planned restarts: `sudo fdesetup authrestart` skips the unlock screen once.
 - Tradeoff: after a power loss the server stays locked until unlocked by hand.
 
+### oMLX metrics
+
+The `omlx-metrics` daemon reads the OpenTelemetry collector's address and token
+from `~/.config/otel/env`. Create it on power, with your own domain in the
+address:
+
+```
+mkdir -p ~/.config/otel
+(umask 077 && cat >~/.config/otel/env <<EOF
+OTEL_EXPORTER_OTLP_ENDPOINT=https://otel.<domain>
+OTEL_EXPORTER_OTLP_HEADERS=Authorization=Bearer%20$(op read op://home-ops/otel-collector/TOKEN)
+EOF
+)
+```
+
+The daemon picks the file up within a minute. After changing it, restart the
+daemon with `sudo launchctl kickstart -k system/org.nixos.omlx-metrics`. Its log
+is `~/Library/Logs/omlx-metrics.log`.
+
 ## The agents' VM
 
 `tart-guest-setup agent` on power sets it up, and applies later changes from
