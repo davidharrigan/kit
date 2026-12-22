@@ -45,6 +45,17 @@ let
       mkdir -p $out/libexec $out/bin
       cp -R oMLX.app $out/libexec/
       ln -s $out/libexec/oMLX.app/Contents/MacOS/omlx-cli $out/bin/omlx
+
+      # espeak-ng, which text-to-speech models such as Kokoro use, ignores a
+      # data path of 160 characters or more and exits. Inside the store the
+      # path is longer, so the data moves to the top of the package. phonemizer
+      # resolves links, so a link to the data would not do.
+      loader=$out/libexec/oMLX.app/Contents/Resources/Python/framework-mlx-base/lib/python3.11/site-packages/espeakng_loader
+      mv $loader/espeak-ng-data $out/espeak-ng-data
+      ln -s $out/espeak-ng-data $loader/espeak-ng-data
+      chmod u+w $loader/__init__.py
+      substituteInPlace $loader/__init__.py \
+        --replace-fail "Path(__file__).parent / 'espeak-ng-data'" "Path('$out/espeak-ng-data')"
     '';
     meta.mainProgram = "omlx";
   };
