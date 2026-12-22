@@ -40,6 +40,10 @@ in
         ExecStart = "${hermes}/bin/hermes gateway run --replace --external-supervisor";
         Restart = "always";
         RestartSec = 5;
+        # Hermes exits 78 when its config can't start the gateway, such as a
+        # web UI on a non-local address without a sign-in method. Fix the
+        # config, then `systemctl --user restart kit-hermes`.
+        RestartPreventExitStatus = 78;
         # The tools the agent runs come from the profile and the distribution.
         Environment = "PATH=${config.home.profileDirectory}/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin";
       };
