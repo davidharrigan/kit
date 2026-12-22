@@ -70,6 +70,22 @@
         "type": "github"
       }
     },
+    "homebrew-incoai": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797844747,
+        "narHash": "sha256-qtWSz8L8OmKsburAB53HLAM3qKdGPDpbvtvin+4KA+w=",
+        "owner": "incoai",
+        "repo": "homebrew-tap",
+        "rev": "5e58b02345103779c3457ec19e520c296f450e3a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "incoai",
+        "repo": "homebrew-tap",
+        "type": "github"
+      }
+    },
     "homebrew-nikitabobko": {
       "flake": false,
       "locked": {
@@ -179,6 +195,7 @@
         "home-manager": "home-manager",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
+        "homebrew-incoai": "homebrew-incoai",
         "homebrew-nikitabobko": "homebrew-nikitabobko",
         "homebrew-openai": "homebrew-openai",
         "nix-darwin": "nix-darwin",

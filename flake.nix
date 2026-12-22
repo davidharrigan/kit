@@ -39,6 +39,10 @@
       url = "github:openai/homebrew-tools";
       flake = false;
     };
+    homebrew-incoai = {
+      url = "github:incoai/homebrew-tap";
+      flake = false;
+    };
   };
 
   outputs =
