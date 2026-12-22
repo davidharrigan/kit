@@ -22,6 +22,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Hermes Agent for the agents' VM (modules/hermes/linux.nix), pinned to a
+    # release. It keeps its own nixpkgs, which its Python lock is built against.
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.8";
+
     # Homebrew taps pinned by flake.lock (plain git repos, not flakes).
     homebrew-core = {
       url = "github:homebrew/homebrew-core";

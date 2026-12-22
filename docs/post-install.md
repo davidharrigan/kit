@@ -74,3 +74,18 @@ the server's database.
 
 For the server's state and log, run `~/.local/bin/t3 service status`
 in the VM; the log is `~/.t3/boot-service.log`.
+
+### Hermes Agent
+
+kit installs `hermes` and runs its gateway as the `hermes-gateway` systemd user
+service (`modules/hermes/linux.nix`). Hermes keeps its settings in `~/.hermes`,
+outside kit.
+
+1. `ssh agent`, then `hermes setup`.
+2. Restart the gateway to load the settings:
+   `systemctl --user restart hermes-gateway`.
+
+Change settings later with `hermes setup` or the dashboard. For the gateway's
+state and log: `systemctl --user status hermes-gateway` and
+`journalctl --user -u hermes-gateway`. To upgrade, move the `hermes-agent` tag in
+`flake.nix` and run `nix flake update hermes-agent`.
