@@ -1,5 +1,5 @@
 # Host-specific settings: hostname, optional features, host-only apps.
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 {
   networking.hostName = "power";
 
@@ -11,6 +11,13 @@
   # On the tailnet from boot, before anyone logs in. Log in once with
   # `sudo tailscale up`.
   services.tailscale.enable = true;
+  # power uses the router's DNS, which answers .lan names, instead of the
+  # tailnet's: its split DNS sends .lan to 192.168.42.1, which power's network
+  # can't reach. Each apply turns Tailscale DNS off again, after a login too.
+  system.activationScripts.postActivation.text = ''
+    ${lib.getExe' config.services.tailscale.package "tailscale"} set --accept-dns=false ||
+      echo "tailscale: couldn't turn off Tailscale DNS; apply again after logging in" >&2
+  '';
   kit.autoUpdate.enable = true;
 
   kit.desktop.enable = true;
