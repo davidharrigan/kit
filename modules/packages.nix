@@ -16,6 +16,7 @@
     fzf
     gcx
     gh
+    go
     go-task
     golangci-lint
     helmfile
@@ -38,6 +39,7 @@
     rustfmt
     sops
     tilt
+    tmux
     tree-sitter
     typst
     yq-go
