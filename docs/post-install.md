@@ -60,7 +60,7 @@ kit turns the display off after each login and after 10 idle minutes
    (umask 077; pbpaste > ~/.config/op/service-account-token)
    ```
 
-2. GitHub: signed in as `takohoncho`, add the public key in `~/.ssh` at
+2. GitHub: signed in as the agents' account, add the public key in `~/.ssh` at
    <https://github.com/settings/ssh/new>, and sign `gh` in with
    `gh auth login --with-token`.
 3. Agents: `claude auth login`, `codex login --device-auth` and

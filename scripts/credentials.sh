@@ -14,7 +14,7 @@ case "${1:-}" in
 esac
 
 if [ "$(hostname -s)" = power ]; then
-  echo "power signs in to GitHub as takohoncho, by hand: see docs/post-install.md"
+  echo "power signs in to GitHub with the agents' account, by hand: see docs/post-install.md"
   exit 0
 fi
 
