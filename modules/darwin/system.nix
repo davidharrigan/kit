@@ -4,10 +4,12 @@
   inputs,
   config,
   lib,
+  pkgs,
   ...
 }:
 let
   user = config.kit.user;
+  home = config.users.users.${user}.home;
 in
 {
   imports = [ inputs.home-manager.darwinModules.home-manager ];
@@ -33,6 +35,12 @@ in
         "nix-command"
         "flakes"
       ];
+
+      # Every week, deletes generations older than 30 days and what only they use.
+      nix.gc = {
+        automatic = true;
+        options = "--delete-older-than 30d";
+      };
 
       # The user that user-level settings (defaults, homebrew) apply to.
       system.primaryUser = user;
@@ -69,9 +77,33 @@ in
     }
 
     (lib.mkIf config.kit.autoUpdate.enable {
-      # Each switch upgrades outdated Homebrew packages to the versions in the
-      # taps flake.lock pins, so new versions arrive with `just update`.
-      homebrew.onActivation.upgrade = true;
+      # Upgrades outdated Homebrew packages every Sunday at 04:00, or at the next
+      # wake. The versions come from the taps flake.lock pins, so new ones arrive
+      # with an apply after flake.lock is updated, which
+      # .github/workflows/update-flake.yaml proposes every week. A daemon, so it
+      # runs with no one logged in. To run it now:
+      #   sudo launchctl kickstart system/org.nixos.brew-upgrade
+      launchd.daemons.brew-upgrade.serviceConfig = {
+        ProgramArguments = [
+          "/opt/homebrew/bin/brew"
+          "bundle"
+          "--file=${pkgs.writeText "Brewfile" config.homebrew.brewfile}"
+        ];
+        UserName = user;
+        EnvironmentVariables = {
+          HOME = home;
+          PATH = "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+        };
+        StartCalendarInterval = [
+          {
+            Weekday = 0;
+            Hour = 4;
+            Minute = 0;
+          }
+        ];
+        StandardOutPath = "${home}/Library/Logs/brew-upgrade.log";
+        StandardErrorPath = "${home}/Library/Logs/brew-upgrade.log";
+      };
       # Updates may reboot the machine.
       system.defaults.SoftwareUpdate.AutomaticallyInstallMacOSUpdates = true;
       # System-wide domains: activation runs as root.

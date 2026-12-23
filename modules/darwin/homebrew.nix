@@ -34,7 +34,8 @@
       # complete sets "uninstall".
       cleanup = lib.mkDefault "none";
       autoUpdate = false;
-      upgrade = lib.mkDefault false;
+      # kit.autoUpdate upgrades on a schedule instead.
+      upgrade = false;
     };
     taps = builtins.attrNames config.nix-homebrew.taps;
 

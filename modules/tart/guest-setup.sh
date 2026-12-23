@@ -1,7 +1,7 @@
 # Sets up a running Linux Tart guest from the host, over Tart's guest agent:
-# names the guest after the VM, installs Nix, clones kit and applies
-# homeConfigurations.<vm> (guest.nix with hosts/<vm>.nix), then limits SSH to
-# keys. The keys are the host user's own and the ones kit lets into the host.
+# names the guest after the VM, limits SSH to keys, installs Nix, clones kit and
+# applies homeConfigurations.<vm> (guest.nix with hosts/<vm>.nix). The keys are
+# the host user's own and the ones kit lets into the host.
 # Safe to re-run: each step skips what's done.
 #
 #   tart-guest-setup <vm> [kit-ref]   kit-ref defaults to main
@@ -33,6 +33,16 @@ if [ "$(hostname)" != "$name" ]; then
   sudo hostnamectl set-hostname "$name"
 fi
 
+# SSH by key only: the image ships admin with the password admin. This comes
+# before anything that downloads, so a failed setup doesn't leave it open.
+install -d -m 700 .ssh
+printf '%s\n' "$keys" >.ssh/authorized_keys
+chmod 600 .ssh/authorized_keys
+printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\n' |
+  sudo tee /etc/ssh/sshd_config.d/10-keys-only.conf >/dev/null
+sudo passwd -q -l admin
+sudo systemctl reload ssh
+
 if [ ! -d /nix ]; then
   curl -sSfL https://artifacts.nixos.org/nix-installer | sh -s -- install --enable-flakes --no-confirm
 fi
@@ -53,16 +63,8 @@ fi
 # Runs admin's systemd user services from boot. Before the switch, which starts
 # them only if the user's systemd is up.
 sudo loginctl enable-linger "$(id -un)"
-nix run github:nix-community/home-manager/release-26.05 -- \
+# The home-manager version flake.lock pins.
+nix run --inputs-from "$HOME/src/kit" home-manager -- \
   switch -b before-hm --flake "$HOME/src/kit#$name"
-
-# SSH by key only: the image ships admin with the password admin.
-install -d -m 700 .ssh
-printf '%s\n' "$keys" >.ssh/authorized_keys
-chmod 600 .ssh/authorized_keys
-printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\n' |
-  sudo tee /etc/ssh/sshd_config.d/10-keys-only.conf >/dev/null
-sudo passwd -q -l admin
-sudo systemctl reload ssh
 GUEST
 echo "$vm is set up"

@@ -133,7 +133,8 @@ in
       if [[ -o interactive && -t 0 && -n $SSH_CONNECTION && $USER == ${lib.escapeShellArg user} ]]; then
         __kit_tart_missing=()
         for __kit_tart_label in ${lib.escapeShellArgs autostartLabels}; do
-          launchctl print "user/$UID/$__kit_tart_label" >/dev/null 2>&1 ||
+          launchctl print "gui/$UID/$__kit_tart_label" >/dev/null 2>&1 ||
+            launchctl print "user/$UID/$__kit_tart_label" >/dev/null 2>&1 ||
             __kit_tart_missing+=("$__kit_tart_label")
         done
         if (( ''${#__kit_tart_missing} )); then

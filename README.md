@@ -49,4 +49,8 @@ linked as a whole.
 
 Flakes only see files tracked by git: `git add` new files before building.
 
+A GitHub Action opens a pull request every Friday that updates `flake.lock`.
+Merge it, pull, and `just apply` on each Mac. `just update` does the same update
+by hand.
+
 Setup: [docs/nix.md](docs/nix.md). Then [docs/post-install.md](docs/post-install.md).
