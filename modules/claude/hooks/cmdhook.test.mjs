@@ -106,6 +106,14 @@ test("gh api write to an allow-listed endpoint defers", () => {
   }
 });
 
+test("gh api write after another command asks", () => {
+  assert.equal(run("cd /x && gh api -X DELETE repos/o/r")?.permissionDecision, "ask");
+});
+
+test("gh api read after another command defers", () => {
+  assert.equal(run("cd /x && gh api repos/o/r"), null);
+});
+
 // ── pass-through (cd handled by the allow-list, not here) ─────────
 test("cd DIR && allow-listed cmd defers (allow-list handles it)", () => {
   assert.equal(run("cd /x && git status"), null);

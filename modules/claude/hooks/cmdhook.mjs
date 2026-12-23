@@ -104,14 +104,19 @@ function sedCoercion(command, cfg) {
 }
 
 // gh api writes -> ask unless the endpoint is allow-listed for this repo.
+// Checks every `gh api` in a compound command, such as `cd DIR && gh api ...`.
 function ghApiGate(command, cfg) {
-  const m = command.match(/^\s*gh\s+api\s+(.*)$/s);
-  if (!m) return;
+  for (const m of command.matchAll(/(?<=^|[;&|(\n])\s*gh\s+api\s+(?=(.*))/gs)) {
+    checkGhApi(m[1], cfg);
+  }
+}
+
+function checkGhApi(args, cfg) {
   let write = false;
   let endpoint = null;
   let tokens;
   try {
-    tokens = m[1].match(/"[^"]*"|'[^']*'|\S+/g) || [];
+    tokens = args.match(/"[^"]*"|'[^']*'|\S+/g) || [];
   } catch {
     ask("Could not parse `gh api` arguments; prompting for safety.");
   }
