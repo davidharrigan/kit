@@ -43,6 +43,8 @@
     brews = [
       "crit"
       "hunk"
+      # nixpkgs has an older release, without network, disk and per-process metrics.
+      "macmon"
     ];
 
     # CLI tools only published as Homebrew casks.
