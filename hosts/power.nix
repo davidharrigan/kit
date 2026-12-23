@@ -36,6 +36,7 @@
   kit.rex.enable = true;
   kit.rex.startAtBoot = true;
   kit.omlx.enable = true;
+  kit.omlx.metrics.enable = true;
   kit.hermes.enable = true;
   kit.colima.enable = true;
   kit.claude.bypassPermissions = true;

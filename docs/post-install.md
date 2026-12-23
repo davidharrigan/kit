@@ -75,6 +75,26 @@ Apply what is reviewed on GitHub. Agents can edit `~/src/kit`, which
 sudo darwin-rebuild switch --refresh --flake github:davidharrigan/kit#power
 ```
 
+### oMLX metrics
+
+The `omlx-metrics` daemon reads the OpenTelemetry collector's address and token
+from `~/.config/otel/env`. Create it from the laptop, because power's 1Password
+account can't read the `home-ops` vault. The address is the collector's own,
+because the agents' network can't reach the `https://otel.<domain>` route. It is
+plain HTTP, so the token crosses the home network unencrypted:
+
+```sh
+ssh power 'mkdir -p ~/.config/otel && umask 077 && cat >~/.config/otel/env' <<EOF
+OTEL_EXPORTER_OTLP_ENDPOINT=http://192.168.42.55:4318
+OTEL_EXPORTER_OTLP_HEADERS=Authorization=Bearer%20$(op read op://home-ops/otel-collector/TOKEN)
+EOF
+```
+
+The daemon picks the file up within a minute, and also a changed
+`~/.omlx/api-key`. After changing the collector's address or token, restart the
+daemon on power with
+`sudo launchctl kickstart -k system/org.nixos.omlx-metrics`.
+
 ### Hermes Agent
 
 Install it without its own service, because kit runs the gateway, build its web

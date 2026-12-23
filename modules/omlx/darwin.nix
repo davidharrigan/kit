@@ -10,6 +10,10 @@
 # server use launchctl:
 #   sudo launchctl kickstart -k system/org.nixos.omlx     restart
 #   sudo launchctl bootout system/org.nixos.omlx          stop until next boot
+#
+# With kit.omlx.metrics.enable, a second daemon (metrics.py) sends oMLX's usage
+# and live activity to an OpenTelemetry collector every minute. The collector's
+# address and token are in ~/.config/otel/env (docs/post-install.md).
 {
   config,
   lib,
@@ -21,6 +25,10 @@ let
   user = config.system.primaryUser;
   home = config.users.users.${user}.home;
   log = "${home}/Library/Logs/omlx.log";
+  metricsPython = pkgs.python3.withPackages (p: [
+    p.opentelemetry-sdk
+    p.opentelemetry-exporter-otlp-proto-http
+  ]);
 
   # The app from the upstream release, which carries its own Python and the
   # prebuilt Metal kernels; the Homebrew formula needs Xcode to build those.
@@ -52,7 +60,10 @@ let
   };
 in
 {
-  options.kit.omlx.enable = lib.mkEnableOption "the oMLX server running from boot";
+  options.kit.omlx = {
+    enable = lib.mkEnableOption "the oMLX server running from boot";
+    metrics.enable = lib.mkEnableOption "sending oMLX's metrics to an OpenTelemetry collector";
+  };
 
   config = lib.mkIf config.kit.omlx.enable {
     environment.systemPackages = [ omlx ];
@@ -94,5 +105,21 @@ in
         StandardErrorPath = log;
       };
     };
+
+    kit.daemons.omlx-metrics = lib.mkIf config.kit.omlx.metrics.enable ''
+      env="$HOME/.config/otel/env"
+      key="$HOME/.omlx/api-key"
+      for file in "$env" "$key"; do
+        if [ ! -s "$file" ]; then
+          echo "omlx-metrics: $file is missing or empty" >&2
+          exit 1
+        fi
+      done
+      set -a
+      . "$env"
+      OMLX_API_KEY="$(<"$key")"
+      set +a
+      exec ${metricsPython}/bin/python3 ${./metrics.py}
+    '';
   };
 }
