@@ -77,11 +77,12 @@ sudo darwin-rebuild switch --refresh --flake github:davidharrigan/kit#power
 
 ### Hermes Agent
 
-Install it without its own service, because kit runs the gateway, then restart
-kit's. Update it with `hermes update`.
+Install it without its own service, because kit runs the gateway, build its web
+UI, then restart kit's service. Update it with `hermes update`.
 
 ```sh
 curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --no-gateway-service
+~/.local/bin/hermes webapp --build-only
 sudo launchctl kickstart -k system/org.nixos.hermes
 ```
 
