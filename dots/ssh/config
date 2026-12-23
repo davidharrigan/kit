@@ -1,12 +1,6 @@
 Host *
   SetEnv TERM=xterm-256color
 
-# The agents' VM on power (kit.tart.vms.agent in hosts/power.nix). Its
-# account is admin, from the Cirrus Labs image.
-Host agent agent.lan
-  HostName agent.lan
-  User admin
-
 # The Linux VM on chainsaw (kit.tart.vms.guest in hosts/chainsaw.nix). It is on
 # Tart's NAT network, where its address can change, so ssh asks Tart for it.
 Host guest

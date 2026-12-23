@@ -1,17 +1,27 @@
 # macOS defaults (a home-manager module shared by every user via
 # home-manager.sharedModules in system.nix). Override per user in that user's
 # home-manager block.
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
 let
   home = config.home.homeDirectory;
 
   dockApps = [
     "/Applications/Rex.app"
+  ]
+  ++ lib.optionals osConfig.kit.desktop.enable [
     "/Applications/Firefox.app"
     "/Applications/Obsidian.app"
     "/Applications/Claude.app"
     "/Applications/ChatGPT.app"
     "/Applications/Antigravity.app"
+  ]
+  ++ [
     "/System/Applications/Music.app"
     "/System/Applications/Mail.app"
   ];

@@ -25,11 +25,11 @@ apply: build
 update:
     nix flake update
 
-# Evaluate both Macs and both VMs without building them, and test the Claude hook.
+# Evaluate both Macs and the VM without building them, and test the Claude hook.
 check:
     nix flake check
     for h in chainsaw power; do nix eval --raw ".#darwinConfigurations.$h.system.drvPath" || exit 1; echo; done
-    for h in agent guest; do nix eval --raw ".#homeConfigurations.$h.activationPackage.drvPath" || exit 1; echo; done
+    nix eval --raw .#homeConfigurations.guest.activationPackage.drvPath; echo
     node --test modules/claude/hooks/cmdhook.test.mjs
 
 # Snapshot the current machine state into baseline/.

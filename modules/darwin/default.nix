@@ -7,5 +7,6 @@
     ./ssh.nix
     ./always-on.nix
     ./cleanup.nix
+    ./daemons.nix
   ];
 }
