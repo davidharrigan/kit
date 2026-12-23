@@ -2,15 +2,15 @@
   description = "kit: macOS machines managed with nix-darwin and home-manager";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.11";
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -21,10 +21,6 @@
       url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # Hermes Agent for the agents' VM (modules/hermes/linux.nix), pinned to a
-    # release. It keeps its own nixpkgs, which its Python lock is built against.
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.8";
 
     # Homebrew taps pinned by flake.lock (plain git repos, not flakes).
     homebrew-core = {
@@ -62,7 +58,9 @@
             ./modules/packages.nix
             ./modules/claude/darwin.nix
             ./modules/codex/darwin.nix
+            ./modules/colima/darwin.nix
             ./modules/direnv/darwin.nix
+            ./modules/hermes/darwin.nix
             ./modules/ollama/darwin.nix
             ./modules/omlx/darwin.nix
             ./modules/rex/darwin.nix
@@ -80,7 +78,6 @@
       # The Linux Tart VMs' homes, by VM name (modules/tart/guest-setup.sh
       # applies them).
       homeConfigurations = nixpkgs.lib.genAttrs [
-        "agent"
         "guest"
       ] (import ./modules/tart/guest.nix { inherit inputs; });
     };

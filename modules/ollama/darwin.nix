@@ -25,8 +25,8 @@ in
   };
 
   config = lib.mkIf config.kit.ollama.enable {
-    # The app would update itself only while open, so `brew bundle` upgrades
-    # it instead (greedy) when kit.autoUpdate is on.
+    # The app would update itself only while open, so the weekly
+    # `brew bundle` upgrades it instead (greedy) when kit.autoUpdate is on.
     homebrew.casks = [
       {
         name = "ollama-app";

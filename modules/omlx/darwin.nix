@@ -25,7 +25,6 @@ let
   user = config.system.primaryUser;
   home = config.users.users.${user}.home;
   log = "${home}/Library/Logs/omlx.log";
-  metricsLog = "${home}/Library/Logs/omlx-metrics.log";
   metricsPython = pkgs.python3.withPackages (p: [
     p.opentelemetry-sdk
     p.opentelemetry-exporter-otlp-proto-http
@@ -107,33 +106,20 @@ in
       };
     };
 
-    launchd.daemons.omlx-metrics = lib.mkIf config.kit.omlx.metrics.enable {
-      script = ''
-        env="$HOME/.config/otel/env"
-        key="$HOME/.omlx/api-key"
-        for file in "$env" "$key"; do
-          if [ ! -s "$file" ]; then
-            echo "omlx-metrics: $file is missing or empty" >&2
-            exit 1
-          fi
-        done
-        set -a
-        . "$env"
-        OMLX_API_KEY="$(<"$key")"
-        set +a
-        exec ${metricsPython}/bin/python3 ${./metrics.py}
-      '';
-      serviceConfig = {
-        UserName = user;
-        EnvironmentVariables.HOME = home;
-        RunAtLoad = true;
-        KeepAlive = true;
-        # Wait a minute before trying again while a file above is missing.
-        ThrottleInterval = 60;
-        ProcessType = "Background";
-        StandardOutPath = metricsLog;
-        StandardErrorPath = metricsLog;
-      };
-    };
+    kit.daemons.omlx-metrics = lib.mkIf config.kit.omlx.metrics.enable ''
+      env="$HOME/.config/otel/env"
+      key="$HOME/.omlx/api-key"
+      for file in "$env" "$key"; do
+        if [ ! -s "$file" ]; then
+          echo "omlx-metrics: $file is missing or empty" >&2
+          exit 1
+        fi
+      done
+      set -a
+      . "$env"
+      OMLX_API_KEY="$(<"$key")"
+      set +a
+      exec ${metricsPython}/bin/python3 ${./metrics.py}
+    '';
   };
 }

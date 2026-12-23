@@ -18,14 +18,14 @@ state() {
   "$tart" list --format json | jq -r --arg name "$vm" '.[] | select(.Name == $name) | .State'
 }
 
-# The launchd domain the agent is loaded in, if any. A GUI login loads it in
-# gui/<uid>; an SSH session without one bootstraps it in user/<uid>.
-loaded_domain() {
+# The launchd domains the agent is loaded in, one per line. A GUI login loads it
+# in gui/<uid>; an SSH session without one bootstraps it in user/<uid>. A GUI
+# login after that leaves it in both.
+loaded_domains() {
   local domain
   for domain in "gui/$UID" "user/$UID"; do
     if launchctl print "$domain/$label" >/dev/null 2>&1; then
       echo "$domain"
-      return
     fi
   done
 }
@@ -95,7 +95,7 @@ start() {
     security unlock-keychain login.keychain
   fi
   local domain
-  domain=$(loaded_domain)
+  domain=$(loaded_domains | head -n 1)
   if [ -z "$domain" ]; then
     domain="gui/$UID"
     launchctl print "$domain" >/dev/null 2>&1 || domain="user/$UID"
@@ -106,14 +106,16 @@ start() {
 }
 
 stop() {
-  local domain
-  domain=$(loaded_domain)
-  if [ -n "$domain" ]; then
+  local domain domains
+  domains=$(loaded_domains)
+  if [ -n "$domains" ]; then
     # Unloading stops the agent, which shuts the guest down, and keeps launchd
     # from starting it again until `start` or the next login.
     # launchctl returns before the guest is down, so wait for it, as long as
     # launchd does (ExitTimeOut in darwin.nix).
-    launchctl bootout "$domain/$label"
+    for domain in $domains; do
+      launchctl bootout "$domain/$label"
+    done
     local waited=0
     while [ "$(state)" = running ] && [ "$waited" -lt 60 ]; do
       sleep 1

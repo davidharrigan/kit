@@ -1,0 +1,62 @@
+---
+# Every week, updates flake.lock (Nix packages and the Homebrew taps), runs
+# `just check`, and opens a pull request, or updates the one already open.
+# A failed check opens none. After merging, pull and `just apply` on each Mac.
+name: Update flake.lock
+
+on:
+  schedule:
+    # Fridays at 12:00 UTC, ahead of power's Homebrew upgrade on Sunday.
+    - cron: "0 12 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: update-flake
+
+jobs:
+  update:
+    # The Justfile needs macOS (scutil).
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - name: Update
+        run: nix flake update 2>&1 | tee "$RUNNER_TEMP/update.log"
+
+      - name: Check
+        run: nix shell --inputs-from . nixpkgs#just nixpkgs#nodejs --command just check
+
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: update-flake-lock
+        run: |
+          if git diff --quiet -- flake.lock; then
+            echo "flake.lock is up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -m "chore: update flake.lock" -- flake.lock
+          git push --force origin "$BRANCH"
+
+          {
+            echo "\`just check\` passed: both Macs and the VM evaluate. Nothing was built."
+            echo
+            echo "After merging, pull and run \`just apply\` on each Mac."
+            echo
+            echo '```'
+            grep -E '^(•| )' "$RUNNER_TEMP/update.log" || true
+            echo '```'
+          } >"$RUNNER_TEMP/body.md"
+          if [ "$(gh pr list --head "$BRANCH" --state open --json number --jq length)" -gt 0 ]; then
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --head "$BRANCH" --title "chore: update flake.lock" --body-file "$RUNNER_TEMP/body.md"
+          fi

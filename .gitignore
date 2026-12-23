@@ -6,7 +6,6 @@
 !/modules/codex/config.pinned.toml
 !/modules/codex/hooks.json
 !/modules/codex/keybindings.json
-!/modules/codex/herdr-agent-state.sh
 
 # nix build output
 result

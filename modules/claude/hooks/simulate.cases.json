@@ -25,7 +25,5 @@
   { "command": "sed -n '1,50p' foo.rs", "expect": "deny" },
   { "command": "cat foo | sed s/a/b/", "expect": "allow" },
   { "command": "curl https://example.com", "expect": "prompt" },
-  { "command": "rm -rf /", "expect": "deny" },
-  { "command": "herdr agent list", "expect": "allow" },
-  { "command": "herdr agent send-keys foo", "expect": "prompt" }
+  { "command": "rm -rf /", "expect": "deny" }
 ]

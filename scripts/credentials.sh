@@ -13,6 +13,11 @@ case "${1:-}" in
   *) echo "usage: $0 [-i|--interactive]" >&2; exit 2 ;;
 esac
 
+if [ "$(hostname -s)" = power ]; then
+  echo "power signs in to GitHub with the agents' account, by hand: see docs/post-install.md"
+  exit 0
+fi
+
 LOGIN="davidharrigan"
 SCOPES="admin:public_key"
 PUB="$HOME/.ssh/id_ed25519.pub"

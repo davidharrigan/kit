@@ -23,6 +23,7 @@ modules/               shared by every host
     ssh.nix            optional features, off unless a host enables them
     always-on.nix
     cleanup.nix
+    daemons.nix        runs a tool's service from boot (kit.daemons)
   packages.nix         CLI tools from nixpkgs
   home.nix             links everything in dots/ into $HOME
   agents.nix           links agents/ into ~/.claude, ~/.agents and ~/.codex
@@ -48,5 +49,9 @@ inside the directories listed in `wholeDirs` in `modules/home.nix`, which are
 linked as a whole.
 
 Flakes only see files tracked by git: `git add` new files before building.
+
+A GitHub Action opens a pull request every Friday that updates `flake.lock`.
+Merge it, pull, and `just apply` on each Mac. `just update` does the same update
+by hand.
 
 Setup: [docs/nix.md](docs/nix.md). Then [docs/post-install.md](docs/post-install.md).

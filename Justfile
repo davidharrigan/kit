@@ -3,7 +3,7 @@
 host := env("KIT_HOST", `scutil --get LocalHostName | tr '[:upper:]' '[:lower:]'`)
 
 # darwin-rebuild isn't on PATH until the first apply, so run it straight from nix-darwin.
-rebuild := `command -v darwin-rebuild || echo "nix run github:nix-darwin/nix-darwin/nix-darwin-26.05#darwin-rebuild --"`
+rebuild := `command -v darwin-rebuild || echo "nix run github:nix-darwin/nix-darwin/nix-darwin-26.11#darwin-rebuild --"`
 
 # Build the system without activating it.
 build:
@@ -25,8 +25,12 @@ apply: build
 update:
     nix flake update
 
+# Evaluate both Macs and the VM without building them, and test the Claude hook.
 check:
     nix flake check
+    for h in chainsaw power; do nix eval --raw ".#darwinConfigurations.$h.system.drvPath" || exit 1; echo; done
+    nix eval --raw .#homeConfigurations.guest.activationPackage.drvPath; echo
+    node --test modules/claude/hooks/cmdhook.test.mjs
 
 # Snapshot the current machine state into baseline/.
 capture:
@@ -49,7 +53,7 @@ rollback:
     sudo darwin-rebuild --rollback
 
 generations:
-    darwin-rebuild --list-generations
+    sudo darwin-rebuild --list-generations
 
 # Copy keys whole from the pinned Claude settings into ~/.claude/settings.json, dropping local entries the pinned file lacks.
 claude-replace *keys="enabledPlugins":

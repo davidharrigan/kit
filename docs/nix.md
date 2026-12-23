@@ -63,7 +63,8 @@ git clone https://github.com/davidharrigan/kit.git ~/src/kit && cd ~/src/kit
 nix shell nixpkgs#just          # just isn't installed yet
 just build
 just apply
-just bootstrap -i
+# open a new terminal, so the installed tools are on PATH
+cd ~/src/kit && just bootstrap -i
 ```
 
 `just bootstrap` installs Oh My Zsh, then runs `just credentials`. Safe to re-run; it only asks for input it needs. With `-i`
@@ -79,10 +80,14 @@ just rollback                                 # previous generation
 sudo darwin-rebuild --switch-generation N     # a specific one
 ```
 
+A rollback leaves two things as they are: the files in `dots/`, which are links
+into this checkout (revert them with git), and Homebrew packages, which stay at
+their upgraded versions. Generations older than 30 days are deleted weekly.
+
 If `darwin-rebuild` itself is broken, activate an older generation directly:
 `sudo /nix/var/nix/profiles/system-<N>-link/activate`.
 
-Full removal: `sudo nix run github:nix-darwin/nix-darwin/nix-darwin-26.05#darwin-uninstaller` (restores the
+Full removal: `sudo nix run github:nix-darwin/nix-darwin/nix-darwin-26.11#darwin-uninstaller` (restores the
 `*.before-nix-darwin` files). To stop managing Homebrew, remove nix-homebrew
 from `modules/darwin/homebrew.nix`; the Homebrew installation then needs a
 reinstall.

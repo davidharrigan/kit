@@ -6,6 +6,7 @@
 {
   config,
   lib,
+  pkgs,
   osConfig,
   ...
 }:
@@ -31,6 +32,22 @@ in
       format = "json";
       settings = lib.mkMerge [
         pinned
+        # Asks before `gh api` writes, which the allow list lets through, and
+        # turns `sed` on files into Edit and Read. An unattended agent has no one
+        # to ask, so bypass-permissions mode goes without it.
+        (lib.mkIf (!osConfig.kit.claude.bypassPermissions) {
+          hooks.PreToolUse = [
+            {
+              matcher = "Bash";
+              hooks = [
+                {
+                  type = "command";
+                  command = "${lib.getExe pkgs.nodejs} ~/.claude/hooks/cmdhook.mjs";
+                }
+              ];
+            }
+          ];
+        })
         (lib.mkIf osConfig.kit.claude.bypassPermissions {
           permissions.defaultMode = "bypassPermissions";
           permissions.ask = lib.mkForce (
