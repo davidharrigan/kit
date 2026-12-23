@@ -41,6 +41,19 @@
   kit.colima.enable = true;
   kit.claude.bypassPermissions = true;
 
+  # Metrics that the cluster's Prometheus reads from power (the power ScrapeConfig
+  # in home-ops). macmon has power, temperatures, CPU, GPU, memory, network and
+  # disk activity on port 9090, plus a row for each process of the oMLX server,
+  # which runs as python3 from inside oMLX.app.
+  kit.daemons.macmon = ''
+    exec /opt/homebrew/bin/macmon serve --port 9090 --processes path:omlx.app
+  '';
+  # node_exporter, on port 9100, is here for free disk space.
+  # TODO: remove it, and the power.lan:9100 target in home-ops, once power runs
+  # the first macmon release after 0.12.3, which reports free disk space itself
+  # (macmon_disk_free_bytes).
+  kit.daemons.node-exporter = "exec ${lib.getExe pkgs.prometheus-node-exporter}";
+
   home-manager.users.${config.system.primaryUser} =
     { lib, ... }:
     {
