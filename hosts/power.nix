@@ -1,4 +1,5 @@
-# Host-specific settings: hostname, optional features, host-only apps.
+# power belongs to the agents: they run on it directly, as david, with their own
+# GitHub and 1Password accounts and none of David's.
 { config, lib, pkgs, ... }:
 {
   networking.hostName = "power";
@@ -20,30 +21,57 @@
   '';
   kit.autoUpdate.enable = true;
 
-  kit.desktop.enable = true;
+  # david logs in automatically (docs/post-install.md). This turns the display off
+  # at each login, and it goes off again when idle; macOS locks the screen
+  # whenever it does.
+  launchd.user.agents.lock-at-login.serviceConfig = {
+    ProgramArguments = [
+      "/usr/bin/pmset"
+      "displaysleepnow"
+    ];
+    RunAtLoad = true;
+  };
+  power.sleep.display = 10;
+
   kit.rex.enable = true;
   kit.rex.startAtBoot = true;
   kit.omlx.enable = true;
-  kit.tart.enable = true;
-  # The agents' VM, Cirrus Labs' Ubuntu 24.04 image (ubuntu:24.04 on
-  # 2026-12-20). The router gives this MAC address its reserved address on
-  # the agents' network, which the VM joins through en0.
-  kit.tart.vms.agent = {
-    image = "ghcr.io/cirruslabs/ubuntu@sha256:75001c2e0ea63072289de58673c439d8d177f0b5404b1002f213b5286c703679";
-    cpu = 4;
-    memory = 8192;
-    diskSize = 60;
-    mac = "7a:70:00:00:00:10";
-    network = "en0";
-  };
-
+  kit.hermes.enable = true;
+  kit.colima.enable = true;
   kit.claude.bypassPermissions = true;
 
-  environment.systemPackages = [ pkgs.nodejs ];
+  home-manager.users.${config.system.primaryUser} =
+    { lib, ... }:
+    {
+      # Every zsh reads .zshenv, including non-interactive SSH commands. The
+      # token is the service account's that reads the agent vault.
+      home.file.".zshenv".text = ''
+        if [ -r "$HOME/.config/op/service-account-token" ]; then
+          OP_SERVICE_ACCOUNT_TOKEN="$(cat "$HOME/.config/op/service-account-token")"
+          export OP_SERVICE_ACCOUNT_TOKEN
+        fi
+      '';
+      # The agents' GitHub account. Git reads ~/.gitconfig after
+      # dots/config/git/config, so this wins. It stays a regular file, so
+      # `git config --global` works.
+      home.activation.agentGit = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        run ${lib.getExe pkgs.git} config --file "$HOME/.gitconfig" user.name takohoncho
+        run ${lib.getExe pkgs.git} config --file "$HOME/.gitconfig" user.email \
+          317447273+takohoncho@users.noreply.github.com
+      '';
+    };
+
+  environment.systemPackages = [
+    pkgs.kubectl
+    pkgs.nodejs
+  ];
 
   # power's lists are complete: each switch uninstalls any formula, cask or
   # tap they leave out.
   homebrew.onActivation.cleanup = "uninstall";
 
-  homebrew.casks = [ ];
+  homebrew.casks = [
+    "antigravity-cli"
+    "google-chrome"
+  ];
 }

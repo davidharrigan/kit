@@ -23,6 +23,7 @@ modules/               shared by every host
     ssh.nix            optional features, off unless a host enables them
     always-on.nix
     cleanup.nix
+    daemons.nix        runs a tool's service from boot (kit.daemons)
   packages.nix         CLI tools from nixpkgs
   home.nix             links everything in dots/ into $HOME
   agents.nix           links agents/ into ~/.claude, ~/.agents and ~/.codex

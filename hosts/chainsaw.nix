@@ -25,7 +25,7 @@
     "autodesk-fusion"
     "bambu-studio"
     "blender"
-    # Client for the T3 Code server in power's agents' VM (modules/t3code).
+    # Client for the T3 Code server on power (docs/post-install.md).
     "t3-code"
   ];
 }

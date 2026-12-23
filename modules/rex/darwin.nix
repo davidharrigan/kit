@@ -1,7 +1,12 @@
 # Rex (a nix-darwin module, used by flake.nix): with kit.rex.enable installs the
 # app, and with kit.rex.startAtBoot runs the primary user's Rex server from boot,
 # before anyone logs in. home.nix holds its config and installs its agent skill.
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   user = config.system.primaryUser;
   home = config.users.users.${user}.home;
@@ -9,6 +14,21 @@ let
   rex = "/opt/homebrew/bin/rex";
   rexSocket = "unix://${home}/Library/Application Support/rex/server.sock";
   rexLog = "${home}/Library/Application Support/rex/server.log";
+
+  # Ioskeley Mono Term isn't in nixpkgs or Homebrew; this installs the
+  # unhinted Normal and SemiCondensed widths from the upstream release.
+  ioskeleyMonoTerm = pkgs.stdenvNoCC.mkDerivation rec {
+    pname = "ioskeley-mono-term";
+    version = "2.2.0";
+    src = pkgs.fetchzip {
+      url = "https://github.com/ahatem/IoskeleyMono/releases/download/v${version}/IoskeleyMono-Term.zip";
+      hash = "sha256-YBEV7pIOzc0zbmjnAEL0EXJ1/X0J/BOBsIyP3lP484A=";
+      stripRoot = false;
+    };
+    installPhase = ''
+      install -Dm644 -t $out/share/fonts/truetype */Unhinted/*.ttf
+    '';
+  };
 in
 {
   options.kit.rex = {
@@ -17,6 +37,9 @@ in
   };
 
   config = lib.mkIf config.kit.rex.enable {
+    # The terminal font home.nix sets.
+    fonts.packages = [ ioskeleyMonoTerm ];
+
     # launchd needs the server in the foreground, so this runs `rex server run`
     # with the arguments and environment Rex's own launchd job uses.
     # Gatekeeper must approve Rex.app once before this job can start: the cask

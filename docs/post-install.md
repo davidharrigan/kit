@@ -37,61 +37,62 @@ Tailscale's DNS off.
 nix-darwin starts sshd through launchctl. Check System Settings → General →
 Sharing → Remote Login shows it as on.
 
-### FileVault
+### Automatic login
 
-Turn it on with `sudo fdesetup enable`; save the recovery key it prints.
+FileVault stays off, so power comes back by itself after a reboot or power loss.
+Whoever steals the Mac can read its disk.
 
-After a reboot or power loss the Mac waits at the unlock screen. On macOS 26+
-it can be unlocked over SSH (`man apple_ssh_and_filevault`):
+1. `sudo fdesetup disable`, and wait until `fdesetup status` says it is off.
+2. System Settings → Users & Groups: set **Automatically log in as** to `david`.
+3. System Settings → Lock Screen: set **Require password after screen saver
+   begins or display is turned off** to **Immediately**.
 
-1. `ssh david@power` and enter david's password.
-2. The connection drops briefly while the data volume mounts.
-3. Reconnect normally with your key.
+kit turns the display off after each login and after 10 idle minutes
+(`hosts/power.nix`), which locks the screen.
 
-Before unlock, SSH accepts only a password: keys and
-`/etc/ssh/sshd_config.d` live on the locked data volume. **Test this once after
-setup.** UNVERIFIED: whether `PasswordAuthentication no` from this config
-affects the pre-unlock prompt.
+### The agents' accounts
 
-- Prefer Ethernet: pre-unlock Wi-Fi only works from macOS 26.5.
-- Planned restarts: `sudo fdesetup authrestart` skips the unlock screen once.
-- Tradeoff: after a power loss the server stays locked until unlocked by hand.
+1. 1Password: save the token of the service account that reads the `agent`
+   vault. Shells and Hermes read it from this file.
 
-## The agents' VM
+   ```sh
+   mkdir -p ~/.config/op
+   (umask 077; pbpaste > ~/.config/op/service-account-token)
+   ```
 
-`tart-guest-setup agent` on power sets it up, and applies later changes from
-kit's main branch.
+2. GitHub: signed in as `takohoncho`, add the public key in `~/.ssh` at
+   <https://github.com/settings/ssh/new>, and sign `gh` in with
+   `gh auth login --with-token`.
+3. Agents: `claude auth login`, `codex login --device-auth` and
+   `agy login --no-browser`.
 
-### T3 Code
+### Applying
 
-The server (`modules/t3code/linux.nix`) runs the VM's Claude Code and Codex.
+Apply what is reviewed on GitHub. Agents can edit `~/src/kit`, which
+`just apply` builds.
 
-1. Sign both in: `ssh agent`, then `claude auth login` and
-   `codex login --device-auth`.
-2. In T3 Code on the laptop, open Settings → Environments → Add environment →
-   SSH and enter `agent`. The app finds the running server and pairs with it.
-
-The first `tart-guest-setup agent` installs T3 Code's own service, which then
-updates itself: when the app needs a newer server it offers **Update server**,
-or run `~/.local/bin/t3 update` in the VM. Update the server before adding the
-environment from a newer app, because pairing runs the app's version of `t3` on
-the server's database.
-
-For the server's state and log, run `~/.local/bin/t3 service status`
-in the VM; the log is `~/.t3/boot-service.log`.
+```sh
+sudo darwin-rebuild switch --refresh --flake github:davidharrigan/kit#power
+```
 
 ### Hermes Agent
 
-kit installs `hermes` and runs its gateway as the `kit-hermes` systemd user
-service (`modules/hermes/linux.nix`), with its web UI on
-`127.0.0.1:9120`. Hermes keeps its settings in `~/.hermes`, outside kit.
+Install it without its own service, because kit runs the gateway, then restart
+kit's. Update it with `hermes update`.
 
-1. `ssh agent`, then `hermes setup`.
-2. Restart the gateway to load the settings: `hermes gateway restart`.
+```sh
+curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --no-gateway-service
+sudo launchctl kickstart -k system/org.nixos.hermes
+```
 
-To open the web UI from the laptop, run `ssh -L 9120:127.0.0.1:9120 agent`, then
-`hermes webapp --no-open` in the VM for a sign-in link. Change settings later
-with `hermes setup` or the web UI. For the gateway's
-state and log: `systemctl --user status kit-hermes` and
-`journalctl --user -u kit-hermes`. To upgrade, move the `hermes-agent` tag in
-`flake.nix` and run `nix flake update hermes-agent`.
+### T3 Code
+
+Run this in a desktop session (Screen Sharing works). The service starts at login.
+
+```sh
+curl -fsSL https://t3.codes/install.sh | sh
+~/.local/bin/t3 service install
+```
+
+In the app on the laptop, open Settings → Environments → Add environment → SSH
+and enter `power`.

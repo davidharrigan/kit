@@ -47,7 +47,7 @@ jobs:
           git push --force origin "$BRANCH"
 
           {
-            echo "\`just check\` passed: both Macs and both VMs evaluate. Nothing was built."
+            echo "\`just check\` passed: both Macs and the VM evaluate. Nothing was built."
             echo
             echo "After merging, pull and run \`just apply\` on each Mac."
             echo
