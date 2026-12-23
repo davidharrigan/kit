@@ -79,11 +79,12 @@ sudo darwin-rebuild switch --refresh --flake github:davidharrigan/kit#power
 
 The `omlx-metrics` daemon reads the OpenTelemetry collector's address and token
 from `~/.config/otel/env`. Create it from the laptop, because power's 1Password
-account can't read the `home-ops` vault. Put your own domain in the address:
+account can't read the `home-ops` vault. The address is the collector's own,
+because the agents' network can't reach the `https://otel.<domain>` route:
 
 ```sh
 ssh power 'mkdir -p ~/.config/otel && umask 077 && cat >~/.config/otel/env' <<EOF
-OTEL_EXPORTER_OTLP_ENDPOINT=https://otel.<domain>
+OTEL_EXPORTER_OTLP_ENDPOINT=http://192.168.42.55:4318
 OTEL_EXPORTER_OTLP_HEADERS=Authorization=Bearer%20$(op read op://home-ops/otel-collector/TOKEN)
 EOF
 ```
